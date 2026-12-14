@@ -1,0 +1,42 @@
+# Dependencies, compiled output and caches
+node_modules/
+dist/
+coverage/
+.angular/
+*.tsbuildinfo
+
+# Local configuration and credentials; keep the public setup template
+.env
+.env.*
+!.env.example
+*.private.postman_environment.json
+.pgpass
+pgpass.conf
+*.pem
+*.key
+
+# Local runs, browser profiles, test databases and runtime uploads
+.tmp/
+tmp/
+.test-data/
+.runtime/
+test-storage/
+storage/
+uploads/
+.sites-runtime/
+.image-originals/
+playwright-report/
+test-results/
+
+# Generated exports, database backups and logs
+/exports/
+*.dump
+*.backup
+*.log
+*.pid
+
+# Machine-specific files
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini

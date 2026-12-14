@@ -1,0 +1,191 @@
+<section class="hero">
+  <div class="hero-copy">
+    <span class="eyebrow light" lang="en">THE ART OF A LASTING IMPRESSION</span>
+    <h1>
+      {{ ui.t('عطرك', 'Your scent') }}<br /><em>{{ ui.t('بصمتك', 'Your signature') }}</em>
+    </h1>
+    <p>
+      {{
+        ui.t(
+          'عطور مستوحاة من الأيقونات بصمة خاصة بيك',
+          'Fragrances inspired by the icons A signature that is entirely yours'
+        )
+      }}
+    </p>
+    <a class="button gold" routerLink="/shop">{{ ui.t('تسوّق المجموعة', 'Shop the collection') }}</a>
+    <div class="hero-caption">
+      <span class="fine-line"></span><span lang="en">CRAFTED FOR YOUR EVERYDAY</span>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="bottle-aura" aria-hidden="true"></div>
+    <div class="gold-dust" aria-hidden="true">
+      <span style="--x: 20%; --y: 30%; --delay: -1s"></span>
+      <span style="--x: 72%; --y: 22%; --delay: -4s"></span>
+      <span style="--x: 85%; --y: 50%; --delay: -2s"></span>
+      <span style="--x: 14%; --y: 66%; --delay: -5s"></span>
+      <span style="--x: 68%; --y: 78%; --delay: -3s"></span>
+      <span style="--x: 35%; --y: 84%; --delay: -6s"></span>
+      <span style="--x: 80%; --y: 68%; --delay: -7s"></span>
+      <span style="--x: 30%; --y: 16%; --delay: -2.5s"></span>
+      <span style="--x: 50%; --y: 12%; --delay: -5.5s"></span>
+      <span style="--x: 10%; --y: 45%; --delay: -3.5s"></span>
+    </div>
+    <img
+      src="/assets/hero-bottle-cutout.webp"
+      [alt]="ui.t('زجاجة عطر زينيث الذهبية', 'ZENITH gold perfume bottle')"
+      width="1086"
+      height="1449"
+      fetchpriority="high"
+    />
+    <span class="image-caption" lang="en">A LITTLE MYSTERY A LASTING MEMORY</span>
+  </div>
+</section>
+<section class="section collection-intro">
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow" lang="en">EXPLORE THE COLLECTION</span>
+      <h2>{{ ui.t('عطر لكل جانب منك', 'A fragrance for every you') }}</h2>
+    </div>
+    <p>{{ ui.t('اختار العطر اللي يشبهك', 'Find the one that feels like you') }}</p>
+  </div>
+  <div class="category-grid">
+    <a class="category gold-category" routerLink="/shop" [queryParams]="{ audience: 'FOR_HER' }">
+      <img
+        src="/assets/collections/for-her-lifestyle.webp"
+        alt=""
+        loading="lazy"
+        width="900"
+        height="1125"
+      />
+      <span
+        ><small lang="en">FOR HER</small><b>{{ ui.t('لها', 'For her') }}</b></span
+      >
+    </a>
+    <a class="category silver-category" routerLink="/shop" [queryParams]="{ audience: 'FOR_HIM' }">
+      <img
+        src="/assets/collections/for-him-lifestyle.webp"
+        alt=""
+        loading="lazy"
+        width="900"
+        height="1125"
+      />
+      <span
+        ><small lang="en">FOR HIM</small><b>{{ ui.t('له', 'For him') }}</b></span
+      >
+    </a>
+    <a class="category unisex-category" routerLink="/shop" [queryParams]="{ audience: 'UNISEX' }">
+      <img
+        src="/assets/collections/unisex-lifestyle.webp"
+        alt=""
+        loading="lazy"
+        width="900"
+        height="1125"
+      />
+      <span
+        ><small lang="en">UNISEX</small><b>{{ ui.t('للجنسين', 'Unisex') }}</b></span
+      >
+    </a>
+    <a class="category musk-category" routerLink="/shop" [queryParams]="{ product_type: 'MUSK' }">
+      <img
+        src="/assets/collections/musk-lifestyle.webp"
+        alt=""
+        loading="lazy"
+        width="900"
+        height="1125"
+      />
+      <span
+        ><small lang="en">MUSK</small><b>{{ ui.t('المسك', 'Musk') }}</b></span
+      >
+    </a>
+  </div>
+</section>
+<section class="benefits">
+  <div>
+    <z-icon name="spark" /><span>{{ ui.t('مستوحاة من الأيقونات', 'Inspired by the icons') }}</span>
+  </div>
+  <div>
+    <z-icon name="box" /><span>{{ ui.t('زجاجة كاملة أو تستر', 'Full bottle or tester') }}</span>
+  </div>
+</section>
+<section class="section featured-section">
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow">{{ ui.t('اكتشف عطرك المفضل', 'DISCOVER YOUR NEXT SIGNATURE') }}</span>
+      <h2>{{ ui.t('الأكثر طلبًا', 'Bestsellers') }}</h2>
+    </div>
+    <a class="text-link" routerLink="/shop">{{ ui.t('شوف المجموعة', 'View the collection') }}</a>
+  </div>
+  @if (store.loading()) {
+    <div class="loading" role="status">
+      {{ ui.t('جاري تحميل المجموعة', 'Loading the collection') }}
+    </div>
+  }
+  @if (store.error()) {
+    <div class="notice" role="alert">
+      <p>{{ store.error() }}</p>
+      <div class="actions">
+        <button class="button outline" (click)="store.load()">
+          {{ ui.t('حاول تاني', 'Try again') }}</button><button
+          class="text-link"
+          (click)="store.showPreview()"
+        >
+          {{ ui.t('معاينة بصور تجريبية', 'Preview with sample images') }}
+        </button>
+      </div>
+    </div>
+  }
+  <div class="product-grid home-products">
+    @for (product of featured(); track product.id) {
+      <z-product-card [product]="product" />
+    }
+  </div>
+  @if (!store.loading() && !store.error() && !store.products().length) {
+    <div class="empty">
+      {{
+        ui.t(
+          'المجموعة قيد التجهيز ارجع لنا قريب',
+          'The collection is being prepared Check back soon'
+        )
+      }}
+    </div>
+  }
+</section>
+<z-customer-reviews [reviews]="reviews()" [allowSubmit]="true" />
+<section id="scent-section" class="section scent-section" aria-labelledby="scent-heading">
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow">{{ ui.t('اتبع إحساسك', 'FOLLOW YOUR SENSES') }}</span>
+      <h2 id="scent-heading">{{ ui.t('تسوّق حسب الرائحة', 'Shop by scent') }}</h2>
+    </div>
+    <p>{{ ui.t('ابدأ بالروائح اللي بتحبها', 'Start with the notes you love') }}</p>
+  </div>
+  <div class="scent-grid">
+    @for (scent of scents; track scent.slug) {
+      <a class="scent-card" routerLink="/shop" [queryParams]="{ scent: scent.slug }">
+        <img [src]="scent.image" alt="" width="900" height="900" loading="lazy" />
+        <span>{{ ui.name(scent) }}<span class="scent-arrow" aria-hidden="true">→</span></span>
+      </a>
+    }
+  </div>
+</section>
+<section class="story-section">
+  <div class="story-symbol brand-mark" aria-hidden="true"></div>
+  <span class="eyebrow light" lang="en">THE ZENITH STORY</span>
+  <h2>
+    {{ ui.t('أكتر من مجرد عطر', 'More than a fragrance') }}<br /><em>{{
+      ui.t('جزء من حكايتك', 'Part of your story')
+    }}</em>
+  </h2>
+  <p>
+    {{
+      ui.t(
+        'العطر مش مجرد ريحة حلوة ده إحساس وذكرى وتفصيلة صغيرة بتقول كتير مع زينيث، هتلاقي بصمتك',
+        'A fragrance is more than a beautiful scent It is a feeling, a memory, a small detail that says so much ZENITH is where you find your signature'
+      )
+    }}
+  </p>
+  <a routerLink="/shop" class="button outline light-button">{{
+    ui.t('اكتشف زينيث', 'Discover ZENITH')
+  }}</a>
+</section>

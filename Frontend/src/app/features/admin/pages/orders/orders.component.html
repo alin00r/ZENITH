@@ -1,0 +1,299 @@
+<div class="section-heading">
+  <div>
+    <h1>{{ ui.t('الطلبات', 'Orders') }}</h1>
+    <p class="muted">{{ total() }} {{ ui.t('طلب مطابق', 'matching orders') }}</p>
+  </div>
+  <button class="button outline" (click)="load()" [disabled]="busy()">
+    {{ ui.t('تحديث', 'Refresh') }}
+  </button>
+</div>
+<form class="admin-filters panel" (ngSubmit)="page.set(1); load()">
+  <label
+    >{{ ui.t('رقم الطلب', 'Order reference')
+    }}<input
+      [(ngModel)]="reference"
+      name="reference"
+      placeholder="ZEN-…"
+      dir="ltr"
+      maxlength="40" /></label
+  ><label
+    >{{ ui.t('الحالة', 'Order status')
+    }}<select name="status" [(ngModel)]="filterStatus">
+      <option value="">{{ ui.t('الكل', 'All') }}</option>
+      @for (s of statuses; track s) {
+        <option [value]="s">{{ ui.status(s) }}</option>
+      }
+    </select></label
+  ><label
+    >{{ ui.t('حالة الدفع', 'Payment status')
+    }}<select name="payment" [(ngModel)]="filterPayment">
+      <option value="">{{ ui.t('الكل', 'All') }}</option>
+      @for (s of paymentStatuses; track s) {
+        <option [value]="s">{{ ui.status(s) }}</option>
+      }
+    </select></label
+  ><button class="button navy">{{ ui.t('بحث', 'Search') }}</button>
+</form>
+@if (error()) {
+  <div class="notice error" role="alert">{{ error() }}</div>
+}
+<div class="panel table-scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>{{ ui.t('الطلب', 'Order') }}</th>
+        <th>{{ ui.t('العميل', 'Customer') }}</th>
+        <th>{{ ui.t('الدفع', 'Payment') }}</th>
+        <th>{{ ui.t('الإجمالي', 'Total') }}</th>
+        <th>{{ ui.t('الحالة', 'Status') }}</th>
+        <th>{{ ui.t('التفاصيل', 'Details') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (o of orders(); track o.id) {
+        <tr>
+          <td>
+            <bdi class="short-ref">{{ o.reference }}</bdi><small>{{ ui.date(o.created_at) }}</small>
+          </td>
+          <td>
+            {{ o.customer_name }}<small dir="ltr">{{ o.phone }}</small>
+          </td>
+          <td>
+            {{ ui.method(o.payment_method) }}<small><z-status [value]="o.payment_status" /></small>
+          </td>
+          <td>{{ ui.money(o.total) }}</td>
+          <td><z-status [value]="o.status" /></td>
+          <td>
+            <button class="text-link" (click)="open(o.id)" [disabled]="busy()">
+              {{ ui.t('فتح', 'Open') }}
+            </button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="6">
+            {{
+              busy()
+                ? ui.t('جاري التحميل', 'Loading')
+                : ui.t('لا توجد طلبات مطابقة', 'No matching orders')
+            }}
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+<div class="pagination">
+  <button
+    class="button outline"
+    [disabled]="page() <= 1 || busy()"
+    (click)="page.set(page() - 1); load()"
+  >
+    {{ ui.t('السابق', 'Previous') }}</button><span>{{ page() }}</span
+  ><button
+    class="button outline"
+    [disabled]="page() * 20 >= total() || busy()"
+    (click)="page.set(page() + 1); load()"
+  >
+    {{ ui.t('التالي', 'Next') }}
+  </button>
+</div>
+@if (order(); as o) {
+  <section class="panel order-detail">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">{{ ui.t('تفاصيل الطلب', 'Order details') }}</span>
+        <h2 class="order-reference" dir="ltr">{{ o.reference }}</h2>
+      </div>
+      <button class="text-link" (click)="order.set(null)">{{ ui.t('إغلاق', 'Close') }}</button>
+    </div>
+    <div class="actions">
+      <z-status [value]="o.status" /><z-status [value]="o.payment_status" />
+    </div>
+    <div class="detail-grid">
+      <div>
+        <h3>{{ o.customer_name }}</h3>
+        <p>
+          <bdi>{{ o.phone }}</bdi>
+        </p>
+        <p>{{ o.address }}</p>
+        @if (o.city) {
+          <p>{{ o.city }}</p>
+        }
+        <p>{{ ui.name(o, 'governorate_name') }}</p>
+        @if (o.notes) {
+          <p>{{ o.notes }}</p>
+        }
+        @if (o.tracking_reference) {
+          <p>{{ o.courier_name }} · {{ o.tracking_reference }}</p>
+        }
+      </div>
+      <div>
+        @for (item of o.items; track item.id) {
+          <div class="summary-row">
+            <span
+              >{{ ui.name(item) }}<small>{{ item.volume_ml }} ml × {{ item.quantity }}</small></span
+            ><b>{{ ui.money(item.line_total) }}</b>
+          </div>
+        }
+        <div class="summary-row">
+          <span>{{ ui.t('الشحن', 'Shipping') }}</span><b>{{ ui.money(o.shipping_fee) }}</b>
+        </div>
+        <div class="summary-row total">
+          <span>{{ ui.t('الإجمالي', 'Total') }}</span><b>{{ ui.money(o.total) }}</b>
+        </div>
+      </div>
+    </div>
+    @if (transitions(o).length) {
+      <form class="sub-panel" #transitionForm="ngForm" (ngSubmit)="transition()">
+        <h3>{{ ui.t('تحديث حالة الطلب', 'Update order status') }}</h3>
+        <div class="form-grid">
+          <label
+            >{{ ui.t('الحالة الجديدة', 'New status')
+            }}<select name="next" [(ngModel)]="next" required>
+              <option value="" disabled>{{ ui.t('اختار الحالة', 'Choose status') }}</option>
+              @for (s of transitions(o); track s) {
+                <option [value]="s">{{ ui.status(s) }}</option>
+              }
+            </select></label
+          ><label
+            >{{ ui.t('السبب', 'Reason')
+            }}<input
+              name="reason"
+              [(ngModel)]="reason"
+              [required]="next === 'CANCELLED'"
+              minlength="3"
+              maxlength="1000"
+          /></label>
+          @if (next === 'SHIPPED') {
+            <label
+              >{{ ui.t('شركة الشحن', 'Courier')
+              }}<input name="courier" [(ngModel)]="courier" maxlength="100" /></label
+            ><label
+              >{{ ui.t('رقم التتبع', 'Tracking reference')
+              }}<input name="tracking" [(ngModel)]="tracking" maxlength="150"
+            /></label>
+          }
+        </div>
+        <button class="button navy" [disabled]="!transitionForm.valid || busy()">
+          {{ ui.t('حفظ الحالة', 'Save status') }}
+        </button>
+      </form>
+    }
+    <div class="sub-panel">
+      <h3>{{ ui.t('إيصالات التحويل', 'Transfer receipts') }}</h3>
+      @for (r of o.receipts; track r.id) {
+        <article class="receipt-row">
+          <div class="actions">
+            <z-status [value]="r.state" /><span>{{ ui.date(r.created_at) }}</span
+            ><button class="text-link" (click)="viewReceipt(r.upload_id)">
+              {{ ui.t('عرض الصورة', 'View image') }}
+            </button>
+          </div>
+          @if (r.reason) {
+            <p>{{ r.reason }}</p>
+          }
+          @if (
+            r.state === 'PENDING' &&
+            o.status === 'PENDING_CONFIRMATION' &&
+            o.payment_status === 'AWAITING_REVIEW'
+          ) {
+            <form #reviewForm="ngForm" (ngSubmit)="review(r.id)">
+              <div class="form-grid">
+                <label
+                  >{{ ui.t('القرار', 'Decision')
+                  }}<select name="decision" [(ngModel)]="decision">
+                    <option value="REJECTED">{{ ui.t('رفض', 'Reject') }}</option>
+                    <option value="APPROVED">{{ ui.t('موافقة', 'Approve') }}</option>
+                  </select></label
+                ><label
+                  >{{ ui.t('سبب المراجعة', 'Review reason')
+                  }}<input
+                    name="reviewReason"
+                    [(ngModel)]="reviewReason"
+                    [required]="decision === 'REJECTED'"
+                    minlength="3"
+                    maxlength="1000" /></label
+                ><label
+                  >{{ ui.t('مرجع التحويل (اختياري)', 'Transaction reference (optional)')
+                  }}<input name="transactionRef" [(ngModel)]="transactionRef" maxlength="150"
+                /></label>
+              </div>
+              @if (decision === 'APPROVED') {
+                <label class="check-label"
+                  ><input type="checkbox" name="verified" [(ngModel)]="verified" required />{{
+                    ui.t(
+                      'تحققت من وصول المبلغ الفعلي خارج النظام صورة الإيصال وحدها غير كافية',
+                      'I verified the actual funds outside the system An image alone is not sufficient'
+                    )
+                  }}</label
+                >
+              }
+              <button
+                class="button navy"
+                [disabled]="!reviewForm.valid || (decision === 'APPROVED' && !verified) || busy()"
+              >
+                {{ ui.t('تسجيل القرار', 'Record decision') }}
+              </button>
+            </form>
+          }
+        </article>
+      } @empty {
+        <p class="muted">{{ ui.t('لا توجد إيصالات', 'No receipts') }}</p>
+      }
+    </div>
+    @if (financialAction(o); as action) {
+      <form class="sub-panel" #moneyForm="ngForm" (ngSubmit)="recordMoney(action)">
+        <h3>{{ actionLabel(action) }}</h3>
+        <p>
+          {{ ui.t('تسجيل المبلغ بالكامل فقط:', 'Full amount only:') }}
+          <b>{{ ui.money(o.total) }}</b>
+        </p>
+        <div class="form-grid">
+          <label
+            >{{ ui.t('المرجع', 'Reference')
+            }}<input name="moneyRef" [(ngModel)]="moneyRef" required maxlength="150" /></label
+          ><label
+            >{{ ui.t('وقت العملية', 'Time of action')
+            }}<input type="datetime-local" name="occurred" [(ngModel)]="occurred" required /></label
+          ><label class="span-2"
+            >{{ ui.t('ملاحظة', 'Note')
+            }}<input
+              name="moneyNote"
+              [(ngModel)]="moneyNote"
+              required
+              minlength="3"
+              maxlength="1000"
+          /></label>
+        </div>
+        <label class="check-label"
+          ><input type="checkbox" name="moneyVerified" [(ngModel)]="moneyVerified" required />{{
+            ui.t(
+              'العملية تمت فعليًا خارج النظام هذا الإجراء يسجّلها فقط ولا ينقل أموالًا',
+              'The action was completed outside the system This only records it and does not move money'
+            )
+          }}</label
+        ><button class="button navy" [disabled]="!moneyForm.valid || !moneyVerified || busy()">
+          {{ actionLabel(action) }}
+        </button>
+      </form>
+    }
+    <details>
+      <summary>{{ ui.t('سجل الطلب والمدفوعات', 'Order & payment history') }}</summary>
+      @for (event of o.history || []; track event.id) {
+        <p>
+          {{ ui.date(event.created_at) }} · {{ ui.status(event.to_status) }} · {{ event.reason }}
+        </p>
+      }
+      @for (event of o.payments || []; track event.id) {
+        <p>
+          {{ ui.date(event.occurred_at) }} · {{ event.kind }} · {{ ui.money(event.amount) }} ·
+          {{ event.reference }}
+        </p>
+      }
+    </details>
+  </section>
+}
+@if (receiptUrl()) {
+  <z-receipt-dialog [url]="receiptUrl()" (closed)="closeReceipt()" />
+}

@@ -1,0 +1,254 @@
+<section class="section customer-reviews" aria-labelledby="reviews-heading">
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow">{{ ui.t('حكاياتكم مع زينيث', 'YOUR ZENITH STORIES') }}</span>
+      <h2 id="reviews-heading">{{ ui.t('بصمتنا في كلامكم', 'In your own words') }}</h2>
+      <p class="muted">
+        {{
+          ui.t(
+            'شارك تجربتك ورأيك هيظهر فورًا',
+            'Share your experience and see it published right away'
+          )
+        }}
+      </p>
+      @if (summary(); as rating) {
+        <div class="review-summary">
+          <span aria-hidden="true">★</span><b>{{ rating.average }} / 5</b>
+          <small
+            >{{ ui.t('من', 'from') }} {{ rating.count }}
+            {{
+              ui.t('تقييم منشور', rating.count === 1 ? 'published rating' : 'published ratings')
+            }}</small
+          >
+        </div>
+      }
+    </div>
+    <div class="review-heading-actions">
+      @if (visibleReviews().length > 1) {
+        <span class="review-position" aria-live="polite">
+          {{ currentIndex() + 1 }} / {{ visibleReviews().length }}
+        </span>
+      }
+      <div class="review-navigation" [class.inactive]="!canPrevious() && !canNext()">
+        <button
+          type="button"
+          class="review-arrow"
+          [disabled]="!canPrevious()"
+          (click)="move(-1)"
+          [attr.aria-label]="ui.t('الآراء السابقة', 'Previous reviews')"
+        >
+          <span aria-hidden="true">{{ ui.lang() === 'ar' ? '→' : '←' }}</span>
+        </button>
+        <button
+          type="button"
+          class="review-arrow"
+          [disabled]="!canNext()"
+          (click)="move(1)"
+          [attr.aria-label]="ui.t('الآراء التالية', 'Next reviews')"
+        >
+          <span aria-hidden="true">{{ ui.lang() === 'ar' ? '←' : '→' }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="review-content">
+    <div
+      #track
+      class="review-track"
+      [class.entered]="visible()"
+      (scroll)="sync()"
+      tabindex="0"
+      [attr.aria-label]="ui.t('اسحب لتصفح آراء العملاء', 'Swipe to explore customer reviews')"
+    >
+      @for (review of visibleReviews(); track review.id; let index = $index) {
+        <article
+          class="customer-review-card"
+          [class.text-review]="review.media_type === 'text'"
+          [style.--review-delay]="(index % 3) * 90 + 'ms'"
+        >
+          @if (review.media_type !== 'text') {
+            <button
+              type="button"
+              class="review-media"
+              (click)="open(review)"
+              [attr.aria-label]="
+                review.media_type === 'video'
+                  ? ui.t('تشغيل فيديو رأي العميل', 'Play customer review video')
+                  : ui.t('فتح صورة رأي العميل', 'Open customer review image')
+              "
+            >
+              @if (review.media_type === 'image' || review.poster_url) {
+                <img
+                  [src]="review.media_type === 'image' ? review.media_url : review.poster_url"
+                  [alt]="review.text || ui.t('مشاركة من عميل زينيث', 'Shared by a ZENITH customer')"
+                  width="600"
+                  height="750"
+                  loading="lazy"
+                />
+              } @else {
+                <div class="review-video-placeholder" aria-hidden="true">
+                  <span>ZENITH</span><small>YOUR SCENT YOUR STORY</small>
+                </div>
+              }
+              <span class="review-media-type"
+                ><z-icon [name]="review.media_type === 'video' ? 'play' : 'expand'" />{{
+                  review.media_type === 'video'
+                    ? ui.t('شاهد التجربة', 'Watch the story')
+                    : ui.t('شوف الصورة', 'View photo')
+                }}</span
+              >
+              @if (review.media_type === 'video') {
+                <span class="review-play" aria-hidden="true"><z-icon name="play" /></span>
+              }
+            </button>
+          }
+          <div class="review-copy">
+            @if (review.rating) {
+              <div
+                class="review-stars"
+                role="img"
+                [attr.aria-label]="review.rating + ui.t(' من 5 نجوم', ' out of 5 stars')"
+              >
+                @for (star of stars; track star) {
+                  <span [class.unfilled]="star > review.rating" aria-hidden="true">★</span>
+                }
+              </div>
+            }
+            @if (review.media_type === 'text') {
+              <span class="review-quote" aria-hidden="true">“</span>
+            }
+            @if (review.text) {
+              <blockquote dir="auto">{{ review.text }}</blockquote>
+            }
+            <div class="review-author">
+              <span class="review-author-line" aria-hidden="true"></span
+              ><span dir="auto">{{
+                review.customer_name || ui.t('من عملاء زينيث', 'A ZENITH customer')
+              }}</span>
+            </div>
+          </div>
+        </article>
+      } @empty {
+        @if (allowSubmit()) {
+          <p class="review-empty muted">
+            {{
+              ui.t(
+                'كن أول من يشارك تجربته مع زينيث',
+                'Be the first to share your ZENITH experience'
+              )
+            }}
+          </p>
+        }
+      }
+    </div>
+    @if (allowSubmit()) {
+      <form id="customer-review-form" class="review-submit" #form="ngForm" (ngSubmit)="submit()">
+        @if (sent()) {
+          <div class="review-thanks" role="status">
+            <span aria-hidden="true">✓</span>
+            <b>{{ ui.t('شكرًا، رأيك اتنشر', 'Thank you, your review is published') }}</b>
+          </div>
+        } @else {
+          <div class="review-form-heading">
+            <b>{{ ui.t('شاركنا رأيك', 'Share your review') }}</b>
+          </div>
+          <fieldset [disabled]="sending()" class="review-submit-fields">
+            <fieldset class="review-rating-input">
+              <legend>{{ ui.t('تقييمك', 'Your rating') }}</legend>
+              <div class="rating-stars">
+                @for (star of stars; track star) {
+                  <label [class.chosen]="draft.rating >= star">
+                    <input
+                      type="radio"
+                      name="rating"
+                      [value]="star"
+                      [(ngModel)]="draft.rating"
+                      required
+                      [attr.aria-label]="star + ui.t(' من 5 نجوم', ' out of 5 stars')"
+                    />
+                    <span aria-hidden="true">★</span>
+                  </label>
+                }
+              </div>
+            </fieldset>
+            <label class="review-name-field"
+              >{{ ui.t('اسمك', 'Your name')
+              }}<input
+                name="review_name"
+                [(ngModel)]="draft.customer_name"
+                autocomplete="name"
+                required
+                minlength="2"
+                maxlength="100"
+            /></label>
+            <label class="review-comment-field"
+              >{{ ui.t('رأيك', 'Your review') }}
+              <textarea
+                name="customer_review"
+                [(ngModel)]="draft.text"
+                required
+                minlength="10"
+                maxlength="1000"
+                rows="2"
+                [placeholder]="
+                  ui.t('احكيلنا عن تجربتك مع زينيث', 'Tell us about your ZENITH experience')
+                "
+              ></textarea>
+              <small>{{ ui.t('10 حروف على الأقل', 'At least 10 characters') }}</small>
+            </label>
+            @if (submitError()) {
+              <p class="notice error" role="alert">{{ submitError() }}</p>
+            }
+            <button class="button gold" [disabled]="!form.valid || !draft.rating || sending()">
+              {{
+                sending() ? ui.t('جاري النشر', 'Publishing') : ui.t('انشر رأيك', 'Publish review')
+              }}
+            </button>
+          </fieldset>
+        }
+      </form>
+    }
+  </div>
+</section>
+@if (selected(); as review) {
+  <dialog
+    #dialog
+    class="review-dialog"
+    (close)="close()"
+    (click)="$event.target === dialog && dialog.close()"
+    [attr.aria-label]="ui.t('رأي العميل', 'Customer review')"
+  >
+    <header>
+      <span>{{ ui.t('حكاياتكم مع زينيث', 'YOUR ZENITH STORIES') }}</span><button
+        type="button"
+        class="review-dialog-close"
+        autofocus
+        (click)="dialog.close()"
+        [attr.aria-label]="ui.t('إغلاق', 'Close')"
+      >
+        <z-icon name="close" />
+      </button>
+    </header>
+    @if (review.media_type === 'video') {
+      <video
+        [src]="review.media_url"
+        [poster]="review.poster_url || ''"
+        controls
+        playsinline
+        preload="metadata"
+        [attr.aria-label]="review.text || ui.t('فيديو رأي العميل', 'Customer review video')"
+      ></video>
+    } @else {
+      <img
+        [src]="review.media_url"
+        [alt]="review.text || ui.t('صورة رأي العميل', 'Customer review image')"
+      />
+    }
+    @if (review.text) {
+      <p dir="auto">{{ review.text }}</p>
+    }
+    @if (review.customer_name) {
+      <small dir="auto">{{ review.customer_name }}</small>
+    }
+  </dialog>
+}

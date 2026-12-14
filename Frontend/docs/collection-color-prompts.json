@@ -1,0 +1,17 @@
+{
+  "tool": "built-in image_gen",
+  "images": [
+    {
+      "name": "musk",
+      "prompt": "Use case: precise-object-edit, COLOR CHANGE ONLY. Edit this exact ZENITH musk category photo. Recolor BOTH flowing metal ribbons, currently gold and silver, to the SAME blush PINK hue as the bottle's round pink cap. Keep metallic brushed texture with pale pink highlights and deeper pink shadows, but NO gold or silver ribbon sections remaining. Fine glitter at the bottom may be soft blush pink to match. Preserve the complete bottle EXACTLY: pink cap color, gold neck ring, dark brown label, gold monogram and ZENITH lettering, Arabic tahara name, rose illustration, glass and liquid are unchanged. LOCK the square white background, exact ribbon shape and positions, bottle location and size, camera, lighting, soft shadow and every other detail. Do not redesign or add elements, no added text.",
+      "source": "D:\\New folder\\ZENITH\\Frontend\\public\\assets\\collections\\musk-flow.webp",
+      "output": "public/assets/collections/musk-pink.webp"
+    },
+    {
+      "name": "for-him",
+      "prompt": "Use case: precise-object-edit, COLOR CHANGE ONLY. Edit this exact ZENITH men's category photo. Recolor the GOLD flowing ribbon to brushed metallic SILVER, matching the existing silver ribbon, so BOTH ribbons are SILVER ONLY with natural silver-grey highlights and shadows and NO gold ribbon sections. Recolor the fine GOLD glitter at ground level to subtle SILVER sparkle. Keep the entire perfume bottle EXACTLY unchanged: engraved SILVER cap, silver neck and silver ZENITH branding on navy label, clear glass, and its naturally GOLDEN perfume liquid must stay golden. White background unchanged. LOCK the exact square composition, both ribbon shapes and positions, bottle location and size, camera, lighting, soft ground shadows and every other detail. No redesign, no extra objects, no text added.",
+      "source": "D:\\New folder\\ZENITH\\Frontend\\public\\assets\\collections\\for-him-flow.webp",
+      "output": "public/assets/collections/for-him-silver.webp"
+    }
+  ]
+}

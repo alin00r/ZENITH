@@ -1,0 +1,182 @@
+@layer components {
+  .skip {
+    position: fixed;
+    top: -120px;
+    inset-inline-start: 1rem;
+    z-index: 100;
+    background: var(--gold-light);
+    padding: 1rem;
+    color: var(--ink);
+  }
+  .skip:focus {
+    top: 1rem;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+  .muted {
+    color: var(--muted);
+  }
+  .eyebrow {
+    font-weight: 500;
+    display: block;
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    color: #8c702e;
+    margin-bottom: 0.65rem;
+  }
+  .eyebrow.light {
+    color: var(--gold-light);
+  }
+  html[lang='ar'] .eyebrow:not(:lang(en)) {
+    letter-spacing: 0.05em;
+  }
+  .section {
+    margin: auto;
+    max-width: 1200px;
+    padding: 5rem 2.5rem;
+  }
+  .section-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 2.4rem;
+  }
+  .section-heading p {
+    margin-top: 0.5rem;
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .button {
+    display: inline-flex;
+    gap: 0.75rem;
+    justify-content: center;
+    align-items: center;
+    font-weight: 500;
+    border: 1px solid transparent;
+    text-align: center;
+    border-radius: 3px;
+    font-size: 0.9375rem;
+    padding: 0.9rem 1.75rem;
+    min-height: 50px;
+    transition:
+      background 0.2s,
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+  .button:not(:disabled):hover {
+    transform: none;
+    box-shadow: 0 4px 16px #0d182912;
+  }
+  .button.gold {
+    color: var(--ink);
+    background: linear-gradient(180deg, #e4cd8e, #c8a24d);
+    border-color: #d5b86a;
+  }
+  .button.navy {
+    background: var(--ink);
+    color: white;
+  }
+  .button.outline {
+    background: transparent;
+    border-color: #cfd5df;
+  }
+  .button.outline:hover {
+    background: var(--pearl);
+  }
+  .button.full {
+    width: 100%;
+  }
+  .button.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .text-link {
+    text-decoration: underline;
+    text-decoration-color: var(--gold);
+    padding: 0.4rem 0;
+    font-size: 0.875rem;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+  }
+  .text-link:hover {
+    color: #8d6a20;
+  }
+  .icon-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    transition: background 0.2s;
+  }
+  .icon-button:hover {
+    background: #ffffff12;
+  }
+  .language {
+    font-family: var(--sans);
+    font-weight: 500;
+    padding: 0.5rem;
+    min-height: 44px;
+    min-width: 44px;
+    font-size: 0.875rem;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .brand-mark {
+    display: block;
+    flex-shrink: 0;
+    background: url('/assets/zenith-mark.png') no-repeat center / contain;
+    width: 43px;
+    height: 57px;
+    border-radius: 0;
+  }
+  .wordmark {
+    display: block;
+    text-align: center;
+    line-height: 1.2;
+  }
+  .wordmark b {
+    color: var(--gold-light);
+    font-family: var(--serif);
+    display: block;
+    font-size: 1.5rem;
+    letter-spacing: 0.32em;
+    font-weight: 600;
+  }
+  .wordmark small {
+    display: block;
+    color: var(--gold-light);
+    font-family: var(--sans);
+    font-size: 0.625rem;
+    letter-spacing: 0.21em;
+    margin-top: 0.4rem;
+  }
+  .section-heading h2 {
+    font-size: clamp(1.6rem, 2.8vw, 2.4rem);
+  }
+  .eyebrow[lang='en'] {
+    font-family: var(--sans);
+    letter-spacing: 0.2em;
+  }
+  .button.gold:hover {
+    background: linear-gradient(180deg, #eed99f, #d0ab55);
+  }
+  .button.navy:hover {
+    background: #1c3457;
+  }
+}

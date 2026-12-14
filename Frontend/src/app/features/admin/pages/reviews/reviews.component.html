@@ -1,0 +1,202 @@
+<div class="section-heading">
+  <div>
+    <h1>{{ ui.t('آراء العملاء', 'Customer reviews') }}</h1>
+    <p class="muted">
+      {{
+        ui.t(
+          'آراء العملاء بتتنشر فورًا. رتبي ظهورها أو اخفيها من هنا، وتقدري كمان تضيفي صور وفيديوهات لتجاربهم',
+          'Customer reviews publish immediately. Reorder or hide them here, or add customer photos and videos'
+        )
+      }}
+    </p>
+  </div>
+  <button type="button" class="button gold" [disabled]="busy()" (click)="reset()">
+    + {{ ui.t('إضافة رأي', 'Add review') }}
+  </button>
+</div>
+@if (error()) {
+  <div class="notice error" role="alert">{{ error() }}</div>
+}
+<form id="review-editor" class="panel" #form="ngForm" (ngSubmit)="save()">
+  <h2>
+    {{
+      editing()
+        ? ui.t('تعديل رأي العميل', 'Edit customer review')
+        : ui.t('رأي جديد', 'New customer review')
+    }}
+  </h2>
+  <fieldset [disabled]="busy()">
+    <label class="file-label"
+      >{{ ui.t('صورة أو فيديو (اختياري)', 'Photo or video (optional)')
+      }}<input
+        id="review-file"
+        type="file"
+        accept="image/jpeg,image/png,image/webp,video/mp4"
+        (change)="choose($event)"
+      /><small>{{
+        ui.t(
+          'صور JPG أو PNG أو WebP لحد 5 ميجا · فيديو MP4 H264 لحد 30 ميجا ودقيقتين',
+          'JPG, PNG or WebP up to 5 MB · MP4 H264 up to 30 MB and 2 minutes'
+        )
+      }}</small></label
+    >
+    @if (processing()) {
+      <p role="status" class="muted">
+        {{ ui.t('بنجهّز غلاف الفيديو والمعاينة', 'Preparing your video cover and preview') }}
+      </p>
+    }
+    @if (mediaError()) {
+      <p class="notice error" role="alert">{{ mediaError() }}</p>
+    }
+    <div class="form-grid">
+      <label
+        >{{ ui.t('اسم العميل الظاهر (اختياري)', 'Customer display name (optional)')
+        }}<input name="customer_name" [(ngModel)]="draft.customer_name" maxlength="100"
+      /></label>
+      <label
+        >{{ ui.t('ترتيب الظهور', 'Display order')
+        }}<input
+          type="number"
+          name="display_order"
+          [(ngModel)]="draft.display_order"
+          required
+          min="0"
+          max="1000"
+          step="1"
+      /></label>
+      <label class="span-2"
+        >{{
+          ui.t(
+            'رأي العميل أو وصف المحتوى (اختياري)',
+            'Customer quote or media description (optional)'
+          )
+        }}<textarea
+          name="review_text"
+          [(ngModel)]="draft.text"
+          maxlength="1000"
+          rows="3"
+        ></textarea>
+      </label>
+      <label
+        >{{ ui.t('التقييم', 'Rating') }}
+        <select name="review_rating" [(ngModel)]="draft.rating">
+          <option [ngValue]="null">{{ ui.t('بدون تقييم', 'No rating') }}</option>
+          @for (rating of [1, 2, 3, 4, 5]; track rating) {
+            <option [ngValue]="rating">{{ rating }} / 5</option>
+          }
+        </select>
+      </label>
+    </div>
+    <label class="check"
+      ><input name="active" type="checkbox" [(ngModel)]="draft.active" />{{
+        ui.t('يظهر في الصفحة الرئيسية', 'Show on the homepage')
+      }}</label
+    >
+    <div class="actions">
+      <button
+        class="button gold"
+        [disabled]="
+          !form.valid ||
+          (!media() && draft.text.trim().length < 10) ||
+          busy() ||
+          processing() ||
+          !!mediaError()
+        "
+      >
+        {{
+          busy()
+            ? ui.t('جاري الحفظ', 'Saving')
+            : draft.active
+              ? ui.t('حفظ ونشر', 'Save and publish')
+              : ui.t('حفظ كمسودة', 'Save draft')
+        }}
+      </button>
+      @if (editing() || media()) {
+        <button type="button" class="text-link" [disabled]="busy()" (click)="reset()">
+          {{ ui.t('إلغاء', 'Cancel') }}
+        </button>
+      }
+    </div>
+  </fieldset>
+</form>
+@if (preview().length) {
+  <div class="review-preview-label">
+    <b>{{ ui.t('معاينة قبل النشر', 'Preview before publishing') }}</b><span class="muted">{{
+      ui.t('ده نفس شكل الكارت في الصفحة الرئيسية', 'This is how the card will look on the homepage')
+    }}</span>
+  </div>
+  <div class="admin-review-preview"><z-customer-reviews [reviews]="preview()" /></div>
+}
+<div class="section-heading review-list-heading">
+  <h2>{{ ui.t('المحتوى المحفوظ', 'Saved reviews') }}</h2>
+  <span class="muted">{{ reviews().length }} {{ ui.t('رأي محفوظ', 'saved reviews') }}</span>
+</div>
+@if (loading()) {
+  <p role="status">{{ ui.t('جاري التحميل', 'Loading reviews') }}</p>
+}
+<div class="admin-review-grid">
+  @for (review of reviews(); track review.id) {
+    <article class="panel admin-review-card">
+      <div class="admin-review-cover">
+        @if (review.media_url && (review.media_type === 'image' || review.poster_url)) {
+          <img
+            [src]="review.media_type === 'image' ? review.media_url : review.poster_url"
+            [alt]="review.text"
+            loading="lazy"
+          />
+        } @else {
+          <span>ZENITH</span>
+        }
+        <span class="admin-review-type">{{
+          review.media_type === 'text'
+            ? ui.t('تعليق', 'Text review')
+            : review.media_type === 'video'
+              ? ui.t('فيديو', 'Video')
+              : ui.t('صورة', 'Photo')
+        }}</span>
+      </div>
+      <div class="admin-review-meta">
+        <span class="pill" [class.good]="review.active">{{
+          review.active
+            ? ui.t('منشور', 'Published')
+            : review.source === 'CUSTOMER'
+              ? ui.t('بانتظار النشر', 'Pending publication')
+              : ui.t('مخفي', 'Hidden')
+        }}</span><small>{{ ui.t('الترتيب', 'Order') }} {{ review.display_order }}</small>
+      </div>
+      <b>{{ review.customer_name || ui.t('من عملاء زينيث', 'A ZENITH customer') }}</b>
+      @if (review.rating) {
+        <p class="admin-review-rating">★ {{ review.rating }} / 5</p>
+      }
+      @if (review.text) {
+        <p dir="auto">{{ review.text }}</p>
+      }
+      <div class="actions">
+        <button class="text-link" [disabled]="busy()" (click)="edit(review)">
+          {{ ui.t('تعديل ومعاينة', 'Edit and preview') }}</button><button
+          class="text-link"
+          [disabled]="busy()"
+          (click)="toggle(review)"
+        >
+          {{ review.active ? ui.t('إخفاء', 'Hide') : ui.t('نشر', 'Publish') }}</button
+        ><button class="text-link danger" [disabled]="busy()" (click)="remove(review)">
+          {{ ui.t('حذف', 'Delete') }}
+        </button>
+      </div>
+    </article>
+  } @empty {
+    @if (!loading()) {
+      <div class="panel empty">
+        <h3>{{ ui.t('أول حكاية تبدأ هنا', 'Your first customer story starts here') }}</h3>
+        <p class="muted">
+          {{
+            ui.t(
+              'آراء العملاء الجديدة بتتنشر فورًا وهتظهر هنا عشان ترتبيها أو تخفيها. وتقدري تضيفي صورة أو فيديو من فوق',
+              'New customer reviews publish immediately and appear here for you to reorder or hide. You can also add a photo or video above'
+            )
+          }}
+        </p>
+      </div>
+    }
+  }
+</div>

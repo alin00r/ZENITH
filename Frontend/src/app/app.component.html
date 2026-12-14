@@ -1,0 +1,5 @@
+<a class="skip" href="#main">{{ ui.t('تخطّي إلى المحتوى', 'Skip to content') }}</a
+><router-outlet />
+<div class="toast" [class.visible]="!!ui.message()" role="status" aria-live="polite">
+  {{ ui.message() }}
+</div>

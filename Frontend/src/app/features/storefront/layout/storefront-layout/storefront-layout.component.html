@@ -1,0 +1,175 @@
+@if (announcementLoading()) {
+  <div class="announcement-state" role="status">
+    {{ ui.t('جاري تحميل العروض', 'Loading offers') }}
+  </div>
+} @else if (announcementError()) {
+  <div class="announcement-state" role="alert">
+    {{ ui.t('تعذر تحميل العروض', 'Offers could not be loaded') }}
+    <button (click)="loadAnnouncement()">{{ ui.t('حاول تاني', 'Try again') }}</button>
+  </div>
+} @else if (announcement(); as offer) {
+  @if (offer.enabled) {
+    <div
+      class="announcement"
+      role="region"
+      [attr.aria-label]="ui.t('عروض زينيث', 'ZENITH offers')"
+      dir="ltr"
+    >
+      <div class="announcement-track">
+        <span class="announcement-copy" [attr.dir]="ui.lang() === 'ar' ? 'rtl' : 'ltr'">
+          {{ ui.t(offer.announcement_ar, offer.announcement_en) }}
+          <span aria-hidden="true">✦</span>
+        </span>
+        <span
+          class="announcement-copy"
+          aria-hidden="true"
+          [attr.dir]="ui.lang() === 'ar' ? 'rtl' : 'ltr'"
+        >
+          {{ ui.t(offer.announcement_ar, offer.announcement_en) }}
+          <span aria-hidden="true">✦</span>
+        </span>
+      </div>
+    </div>
+  }
+}
+<header class="store-header">
+  <div class="header-inner">
+    <z-brand />
+    <nav
+      class="desktop-nav"
+      [class.mobile-open]="menu()"
+      [attr.aria-label]="ui.t('القائمة الرئيسية', 'Main navigation')"
+    >
+      <a
+        routerLink="/"
+        [routerLinkActiveOptions]="{ exact: true }"
+        routerLinkActive="active"
+        (click)="menu.set(false)"
+        >{{ ui.t('الرئيسية', 'Home') }}</a><a
+        routerLink="/shop"
+        [routerLinkActiveOptions]="{ exact: true }"
+        routerLinkActive="active"
+        (click)="menu.set(false)"
+        >{{ ui.t('العطور', 'The collection') }}</a
+      ><a href="/#scent-section" (click)="openScentSection($event)">{{
+        ui.t('حسب الرائحة', 'Shop by scent')
+      }}</a
+      ><a routerLink="/shop" [queryParams]="{ audience: 'FOR_HER' }" (click)="menu.set(false)">{{
+        ui.t('لها', 'For her')
+      }}</a
+      ><a routerLink="/shop" [queryParams]="{ audience: 'FOR_HIM' }" (click)="menu.set(false)">{{
+        ui.t('له', 'For him')
+      }}</a
+      ><a routerLink="/shop" [queryParams]="{ product_type: 'MUSK' }" (click)="menu.set(false)">{{
+        ui.t('المسك', 'Musk')
+      }}</a>
+      <a routerLink="/track" routerLinkActive="active" (click)="menu.set(false)">{{
+        ui.t('متابعة الطلب', 'Track order')
+      }}</a>
+      <a href="#contact" (click)="openContactSection($event)">{{
+        ui.t('تواصل معنا', 'Contact')
+      }}</a>
+    </nav>
+    <div class="header-actions">
+      <button class="language" (click)="ui.toggle()" lang="en">
+        {{ ui.lang() === 'ar' ? 'EN' : 'عربي' }}</button><a
+        class="icon-button search-shortcut"
+        routerLink="/shop"
+        [attr.aria-label]="ui.t('بحث', 'Search')"
+        ><z-icon name="search" /></a
+      ><a
+        class="bag-link icon-button"
+        routerLink="/bag"
+        [attr.aria-label]="ui.t('عربة التسوق', 'Shopping bag')"
+        ><z-icon name="bag" /><span class="bag-count">{{ store.count() }}</span></a
+      ><button
+        class="icon-button mobile-menu"
+        (click)="menu.update(toggle)"
+        [attr.aria-expanded]="menu()"
+        [attr.aria-label]="ui.t('القائمة', 'Menu')"
+      >
+        <z-icon [name]="menu() ? 'close' : 'menu'" />
+      </button>
+    </div>
+  </div>
+</header>
+@if (store.preview()) {
+  <div class="preview-bar">
+    {{
+      ui.t(
+        'عرض تجريبي بالصور المبدئية — الشراء غير متاح في وضع المعاينة',
+        'Design preview with sample products — checkout is disabled'
+      )
+    }}
+    <button (click)="store.connect()">{{ ui.t('الاتصال بالمتجر', 'Connect to store') }}</button>
+  </div>
+}
+<main id="main" class="storefront-motion"><router-outlet /></main>
+<section class="brand-strip">
+  <span>ZENITH</span><z-icon /><span>YOUR SCENT. YOUR SIGNATURE.</span><z-icon /><span>ZENITH</span>
+</section>
+<footer class="store-footer">
+  <div>
+    <z-brand />
+    <p>
+      {{
+        ui.t(
+          'رائحة تحكي عنك، وتفضل في الذاكرة',
+          'A scent that tells your story A signature that stays'
+        )
+      }}
+    </p>
+  </div>
+  <div>
+    <h3>{{ ui.t('اكتشف', 'Explore') }}</h3>
+    <a routerLink="/shop">{{ ui.t('كل العطور', 'All fragrances') }}</a><a
+      routerLink="/shop"
+      [queryParams]="{ audience: 'UNISEX' }"
+      >{{ ui.t('للجميع', 'Unisex') }}</a
+    >
+  </div>
+  <div>
+    <h3>{{ ui.t('طلباتك', 'Your order') }}</h3>
+    <a routerLink="/track">{{ ui.t('متابعة الطلب', 'Track order') }}</a>
+    <a routerLink="/bag">{{ ui.t('عربة التسوق', 'Shopping bag') }}</a><a routerLink="/admin">{{
+      ui.t('إدارة المتجر', 'Store management')
+    }}</a>
+  </div>
+  <div id="contact" class="contact-footer-section">
+    <h3>{{ ui.t('تواصل معنا', 'Contact us') }}</h3>
+    <div class="footer-socials" [attr.aria-label]="ui.t('تابعينا', 'Follow us')">
+      <a
+        href="https://wa.me/201027447338"
+        target="_blank"
+        rel="noopener noreferrer"
+        [attr.aria-label]="ui.t('واتساب', 'WhatsApp')"
+        ><z-icon name="whatsapp"
+      /></a>
+      <a
+        href="https://www.facebook.com/profile.php?id=61565919275973"
+        target="_blank"
+        rel="noopener noreferrer"
+        [attr.aria-label]="ui.t('فيسبوك', 'Facebook')"
+        ><z-icon name="facebook"
+      /></a>
+      <a
+        href="https://www.instagram.com/_zzen_ith?bqrl=YzIxaHQwMjhrMWVx"
+        target="_blank"
+        rel="noopener noreferrer"
+        [attr.aria-label]="ui.t('إنستجرام', 'Instagram')"
+        ><z-icon name="instagram"
+      /></a>
+      <a
+        href="https://www.tiktok.com/"
+        target="_blank"
+        rel="noopener noreferrer"
+        [attr.aria-label]="ui.t('تيك توك', 'TikTok')"
+        ><z-icon name="tiktok"
+      /></a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© {{ year }} ZENITH PERFUME</span
+    ><span>{{ ui.t('صُنع ليكون بصمتك', 'MADE TO BE YOUR SIGNATURE') }}</span>
+  </div>
+</footer>

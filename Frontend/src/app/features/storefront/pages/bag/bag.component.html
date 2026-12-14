@@ -1,0 +1,126 @@
+<section class="section bag-section">
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow">YOUR SIGNATURE, SELECTED</span>
+      <h1>{{ ui.t('عربة التسوق', 'Your bag') }}</h1>
+    </div>
+    <a routerLink="/shop" class="text-link">{{ ui.t('كمل التسوق', 'Continue shopping') }}</a>
+  </div>
+  @if (loading()) {
+    <p role="status">{{ ui.t('بنراجع الأسعار والمخزون', 'Refreshing prices and stock') }}</p>
+  }
+  @if (store.error()) {
+    <div class="notice error" role="alert">{{ store.error() }}</div>
+  }
+  @if (store.items().length) {
+    <div class="bag-layout">
+      <div class="bag-items">
+        @for (line of store.lines(); track line.variant_id) {
+          <article class="bag-item">
+            @if (line.product; as p) {
+              <a [routerLink]="['/product', p.slug]"
+                ><img [src]="image(p)" [alt]="ui.name(p)" width="140" height="140"
+              /></a>
+            } @else {
+              <div class="missing-photo"><z-icon name="box" /></div>
+            }
+            <div>
+              <h2>{{ ui.name(line.product) || ui.t('منتج غير متاح', 'Unavailable product') }}</h2>
+              <p class="muted">
+                {{
+                  line.variant?.format === 'TESTER'
+                    ? ui.t('تستر', 'Tester')
+                    : ui.t('زجاجة كاملة', 'Full bottle')
+                }}
+                · {{ line.variant?.volume_ml }} ml
+              </p>
+              @if (line.unavailable) {
+                <p class="out-of-stock">
+                  {{
+                    ui.t(
+                      'الكمية غير متاحة عدّلها أو احذف المنتج',
+                      'Unavailable quantity Update or remove this item'
+                    )
+                  }}
+                </p>
+              }
+              <div class="quantity">
+                <button
+                  (click)="store.quantity(line.variant_id, line.quantity - 1)"
+                  [attr.aria-label]="ui.t('تقليل الكمية', 'Decrease quantity')"
+                >
+                  −</button
+                ><output>{{ line.quantity }}</output
+                ><button
+                  (click)="store.quantity(line.variant_id, line.quantity + 1)"
+                  [attr.aria-label]="ui.t('زيادة الكمية', 'Increase quantity')"
+                  [disabled]="line.quantity >= (line.variant?.available_stock || 0)"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+            <div class="bag-item-end">
+              <b>{{ ui.money(line.total) }}</b><button
+                class="text-link muted"
+                (click)="store.quantity(line.variant_id, 0)"
+              >
+                {{ ui.t('إزالة', 'Remove') }}
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+      <aside class="summary-card">
+        <span class="eyebrow">THE DETAILS</span>
+        <h2>{{ ui.t('ملخص الطلب', 'Order summary') }}</h2>
+        <div class="summary-row">
+          <span>{{ ui.t('المنتجات', 'Subtotal') }}</span><b>{{ ui.money(store.subtotal()) }}</b>
+        </div>
+        <div class="summary-row muted">
+          <span>{{ ui.t('الشحن', 'Shipping') }}</span><span>{{
+            ui.t('يُحسب في الخطوة التالية', 'Calculated at checkout')
+          }}</span>
+        </div>
+        <p class="muted">
+          {{
+            ui.t(
+              'راجع الحجم والكمية قبل إتمام الطلب',
+              'Check your sizes and quantities before checkout'
+            )
+          }}
+        </p>
+        <a
+          class="button gold full"
+          routerLink="/checkout"
+          [class.disabled]="loading() || unavailable() || store.preview()"
+          [attr.aria-disabled]="loading() || unavailable() || store.preview()"
+          (click)="block($event)"
+          >{{ ui.t('إتمام الطلب', 'Continue to checkout') }}</a
+        >
+        @if (store.preview()) {
+          <p class="notice">
+            {{ ui.t('الشراء غير متاح في المعاينة', 'Checkout is disabled in preview') }}
+          </p>
+        }
+        <div class="secure-note">
+          <z-icon name="check" />{{ ui.t('طلبك محمي برمز خاص', 'Private order access') }}
+        </div>
+      </aside>
+    </div>
+  } @else {
+    <div class="empty">
+      <z-icon name="bag" />
+      <h2>{{ ui.t('لسه بتدور على عطرك؟', 'Your next signature is waiting') }}</h2>
+      <p>
+        {{
+          ui.t(
+            'سلتك فاضية اكتشف المجموعة واختار اللي يشبهك',
+            'Your bag is empty Explore the collection and find your scent'
+          )
+        }}
+      </p>
+      <a routerLink="/shop" class="button gold">{{ ui.t('اكتشف العطور', 'Explore fragrances') }}</a>
+    </div>
+  }
+</section>

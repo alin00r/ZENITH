@@ -1,0 +1,347 @@
+{
+  "created": "2026-12-11",
+  "beforeBytes": 55372248,
+  "afterBytes": 7726803,
+  "savedPercent": 86,
+  "imageCount": 63,
+  "backup": ".image-originals/compression-2026-12-11",
+  "changedReferences": [
+    "src/app/features/storefront/data/musk-collection.ts",
+    "src/app/features/storefront/data/perfume-collection.ts",
+    "src/app/features/storefront/pages/home/home.component.html",
+    "docs/collection-image-prompts.json",
+    "docs/perfume-note-image-prompts.json"
+  ],
+  "converted": [
+    {
+      "from": "collection-gold.jpg",
+      "to": "collection-gold.webp",
+      "before": 99423,
+      "after": 80600,
+      "width": 720,
+      "height": 960,
+      "quality": 85,
+      "alpha": false
+    },
+    {
+      "from": "collection-silver.jpg",
+      "to": "collection-silver.webp",
+      "before": 101843,
+      "after": 80560,
+      "width": 720,
+      "height": 960,
+      "quality": 85,
+      "alpha": false
+    },
+    {
+      "from": "hero-bottle-cutout.png",
+      "to": "hero-bottle-cutout.webp",
+      "before": 1640706,
+      "after": 283138,
+      "width": 1086,
+      "height": 1449,
+      "quality": 88,
+      "alpha": true
+    },
+    {
+      "from": "musk/pomegranate-musk.png",
+      "to": "musk/pomegranate-musk.webp",
+      "before": 1135949,
+      "after": 45444,
+      "width": 1254,
+      "height": 1254,
+      "quality": 85,
+      "alpha": false
+    },
+    {
+      "from": "musk/powder-musk.png",
+      "to": "musk/powder-musk.webp",
+      "before": 1201334,
+      "after": 43652,
+      "width": 1254,
+      "height": 1254,
+      "quality": 85,
+      "alpha": false
+    },
+    {
+      "from": "musk/tahara-musk.png",
+      "to": "musk/tahara-musk.webp",
+      "before": 1108385,
+      "after": 33350,
+      "width": 1254,
+      "height": 1254,
+      "quality": 85,
+      "alpha": false
+    },
+    {
+      "from": "musk/vanilla-musk.png",
+      "to": "musk/vanilla-musk.webp",
+      "before": 1176749,
+      "after": 41534,
+      "width": 1254,
+      "height": 1254,
+      "quality": 85,
+      "alpha": false
+    },
+    {
+      "from": "perfumes/alfareed.png",
+      "to": "perfumes/alfareed.webp",
+      "before": 1803758,
+      "after": 151692,
+      "width": 1254,
+      "height": 1254,
+      "quality": 85,
+      "alpha": false
+    },
+    {
+      "from": "perfumes/ani-nishane.png",
+      "to": "perfumes/ani-nishane.webp",
+      "before": 1722143,
+      "after": 139614,
+      "width": 1254,
+      "height": 1254,
+      "quality": 85,
+      "alpha": false
+    },
+    {
+      "from": "perfumes/bianco-latte.png",
+      "to": "perfumes/bianco-latte.webp",
+      "before": 1753201,
+      "after": 154338,
+      "width": 1254,
+      "height": 1254,
+      "quality": 85,
+      "alpha": false
+    },
+    {
+      "from": "perfumes/black-extreme.png",
+      "to": "perfumes/black-extreme.webp",
+      "before": 1699470,
+      "after": 140168,
+      "width": 1254,
+      "height": 1254,
+      "quality": 85,
+      "alpha": false
+    },
+    {
+      "from": "perfumes/black-opium.png",
+      "to": "perfumes/black-opium.webp",
+      "before": 1860360,
+      "after": 171862,
+      "width": 1254,
+      "height": 1254,
+      "quality": 85,
+      "alpha": false
+    },
+    {
+      "from": "perfumes/coco-mademoiselle.png",
+      "to": "perfumes/coco-mademoiselle.webp",
+      "before": 1762314,
+      "after": 152350,
+      "width": 1254,
+      "height": 1254,
+      "quality": 85,
+      "alpha": false
+    },
+    {
+      "from": "perfumes/crazy-mix.png",
+      "to": "perfumes/crazy-mix.webp",
+      "before": 1701321,
+      "after": 136990,
+      "width": 1254,
+      "height": 1254,
+      "quality": 85,
+      "alpha": false
+    },
+    {
+      "from": "perfumes/imperial-valley.png",
+      "to": "perfumes/imperial-valley.webp",
+      "before": 1769425,
+      "after": 156998,
+      "width": 1254,
+      "height": 1254,
+      "quality": 85,
+      "alpha": false
+    },
+    {
+      "from": "perfumes/intense-cafe.png",
+      "to": "perfumes/intense-cafe.webp",
+      "before": 1754678,
+      "after": 151860,
+      "width": 1254,
+      "height": 1254,
+      "quality": 85,
+      "alpha": false
+    },
+    {
+      "from": "perfumes/invictus-elixir.png",
+      "to": "perfumes/invictus-elixir.webp",
+      "before": 1738073,
+      "after": 145058,
+      "width": 1254,
+      "height": 1254,
+      "quality": 85,
+      "alpha": false
+    },
+    {
+      "from": "perfumes/kayali-marshmallow.png",
+      "to": "perfumes/kayali-marshmallow.webp",
+      "before": 1728255,
+      "after": 151676,
+      "width": 1254,
+      "height": 1254,
+      "quality": 85,
+      "alpha": false
+    },
+    {
+      "from": "perfumes/madawi.png",
+      "to": "perfumes/madawi.webp",
+      "before": 1809536,
+      "after": 163214,
+      "width": 1254,
+      "height": 1254,
+      "quality": 85,
+      "alpha": false
+    },
+    {
+      "from": "perfumes/magic-al-jazeera.png",
+      "to": "perfumes/magic-al-jazeera.webp",
+      "before": 1742875,
+      "after": 153242,
+      "width": 1254,
+      "height": 1254,
+      "quality": 85,
+      "alpha": false
+    },
+    {
+      "from": "perfumes/naxos.png",
+      "to": "perfumes/naxos.webp",
+      "before": 1737260,
+      "after": 140556,
+      "width": 1254,
+      "height": 1254,
+      "quality": 85,
+      "alpha": false
+    },
+    {
+      "from": "perfumes/paradise-garden.png",
+      "to": "perfumes/paradise-garden.webp",
+      "before": 1758011,
+      "after": 146138,
+      "width": 1254,
+      "height": 1254,
+      "quality": 85,
+      "alpha": false
+    },
+    {
+      "from": "perfumes/paris-hilton.png",
+      "to": "perfumes/paris-hilton.webp",
+      "before": 1760073,
+      "after": 158422,
+      "width": 1254,
+      "height": 1254,
+      "quality": 85,
+      "alpha": false
+    },
+    {
+      "from": "perfumes/red-sea.png",
+      "to": "perfumes/red-sea.webp",
+      "before": 1729457,
+      "after": 142142,
+      "width": 1254,
+      "height": 1254,
+      "quality": 85,
+      "alpha": false
+    },
+    {
+      "from": "perfumes/rosendo-5.png",
+      "to": "perfumes/rosendo-5.webp",
+      "before": 1740105,
+      "after": 149142,
+      "width": 1254,
+      "height": 1254,
+      "quality": 85,
+      "alpha": false
+    },
+    {
+      "from": "perfumes/sand-dance.png",
+      "to": "perfumes/sand-dance.webp",
+      "before": 1806288,
+      "after": 171730,
+      "width": 1254,
+      "height": 1254,
+      "quality": 85,
+      "alpha": false
+    },
+    {
+      "from": "perfumes/scandal-by-night.png",
+      "to": "perfumes/scandal-by-night.webp",
+      "before": 1797245,
+      "after": 166926,
+      "width": 1254,
+      "height": 1254,
+      "quality": 85,
+      "alpha": false
+    },
+    {
+      "from": "perfumes/stronger-with-you-intensely.png",
+      "to": "perfumes/stronger-with-you-intensely.webp",
+      "before": 1732706,
+      "after": 142778,
+      "width": 1254,
+      "height": 1254,
+      "quality": 85,
+      "alpha": false
+    },
+    {
+      "from": "perfumes/the-rebel.png",
+      "to": "perfumes/the-rebel.webp",
+      "before": 1704223,
+      "after": 138440,
+      "width": 1254,
+      "height": 1254,
+      "quality": 85,
+      "alpha": false
+    },
+    {
+      "from": "perfumes/tobacco-vanille.png",
+      "to": "perfumes/tobacco-vanille.webp",
+      "before": 1689229,
+      "after": 136744,
+      "width": 1254,
+      "height": 1254,
+      "quality": 85,
+      "alpha": false
+    },
+    {
+      "from": "perfumes/valentino-born-intense.png",
+      "to": "perfumes/valentino-born-intense.webp",
+      "before": 1841263,
+      "after": 172454,
+      "width": 1254,
+      "height": 1254,
+      "quality": 85,
+      "alpha": false
+    },
+    {
+      "from": "perfumes/vanilla-powder.png",
+      "to": "perfumes/vanilla-powder.webp",
+      "before": 1775788,
+      "after": 150640,
+      "width": 1254,
+      "height": 1254,
+      "quality": 85,
+      "alpha": false
+    },
+    {
+      "from": "perfumes/very-sexy-now.png",
+      "to": "perfumes/very-sexy-now.webp",
+      "before": 1785964,
+      "after": 172390,
+      "width": 1254,
+      "height": 1254,
+      "quality": 85,
+      "alpha": false
+    }
+  ]
+}

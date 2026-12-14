@@ -1,0 +1,365 @@
+// Published key notes of the original fragrances, checked on 2026-12-10
+// Sources identify the exact version; this is not the ZENITH ingredient formula
+export const referenceScentNotes = [
+  {
+    slug: 'paradise-garden',
+    original: 'Jean Paul Gaultier Le Beau Paradise Garden Eau de Parfum',
+    source:
+      'https://www.jeanpaulgaultier.com/us/en_US/p/range-le-beau/le-beau-paradise-garden-eau-de-parfum-000000000065199798',
+    notes: [
+      { name_en: 'Coconut water', name_ar: 'مياه جوز الهند' },
+      { name_en: 'Green fig', name_ar: 'التين الأخضر' },
+      { name_en: 'Sandalwood', name_ar: 'خشب الصندل' },
+    ],
+  },
+  {
+    slug: 'black-extreme',
+    original: 'Tom Ford Noir Extreme Eau de Parfum',
+    source: 'https://www.tomfordbeauty.com/products/noir-extreme-eau-de-parfum',
+    notes: [
+      { name_en: 'North African neroli', name_ar: 'نيرولي شمال أفريقيا' },
+      { name_en: 'Saffron', name_ar: 'الزعفران' },
+      { name_en: 'Indian kulfi', name_ar: 'الكولفي الهندي' },
+      { name_en: 'Rose absolute', name_ar: 'خلاصة الورد' },
+      { name_en: 'Sandalwood', name_ar: 'خشب الصندل' },
+      { name_en: 'Vanilla ember', name_ar: 'الفانيلا الدافئة' },
+    ],
+  },
+  {
+    slug: 'paris-hilton',
+    original: 'Paris Hilton for Women Eau de Parfum',
+    source: 'https://parishiltonfragrances.com/products/paris-hilton-for-women',
+    notes: [
+      { name_en: 'Frozen apple', name_ar: 'التفاح المثلج' },
+      { name_en: 'Peach nectar', name_ar: 'رحيق الخوخ' },
+      { name_en: 'Lily of the valley', name_ar: 'زنبق الوادي' },
+      { name_en: 'Mimosa blossom', name_ar: 'زهور الميموزا' },
+      { name_en: 'Freesia', name_ar: 'الفريزيا' },
+      { name_en: 'Tuberose', name_ar: 'مسك الروم' },
+      { name_en: 'Sandalwood', name_ar: 'خشب الصندل' },
+      { name_en: 'Ylang-ylang', name_ar: 'الإيلنغ إيلنغ' },
+      { name_en: 'Oakmoss', name_ar: 'طحلب البلوط' },
+    ],
+  },
+  {
+    slug: 'scandal-by-night',
+    original: 'Jean Paul Gaultier Scandal By Night Eau de Parfum',
+    source:
+      'https://www.dfnionline.com/latest-news/puig-new-release-jean-paul-gaultier-scandal-28-08-2018/',
+    // Discontinued fragrance: notes from the quoted Puig launch statement
+    notes: [
+      { name_en: 'Honey', name_ar: 'العسل' },
+      { name_en: 'Tuberose', name_ar: 'مسك الروم' },
+      { name_en: 'Sandalwood', name_ar: 'خشب الصندل' },
+      { name_en: 'Tonka bean', name_ar: 'حبوب التونكا' },
+      { name_en: 'Patchouli', name_ar: 'الباتشولي' },
+    ],
+  },
+  {
+    slug: 'intense-cafe',
+    original: 'Montale Intense Café Eau de Parfum',
+    source: 'https://www.montaleparfums.com/it/gourmand/176-395-intense-cafe.html',
+    notes: [
+      { name_en: 'Floral notes', name_ar: 'نوتات زهرية' },
+      { name_en: 'Rose', name_ar: 'الورد' },
+      { name_en: 'Coffee', name_ar: 'القهوة' },
+      { name_en: 'Amber', name_ar: 'العنبر' },
+      { name_en: 'Vanilla', name_ar: 'الفانيلا' },
+      { name_en: 'White musk', name_ar: 'المسك الأبيض' },
+    ],
+  },
+  {
+    slug: 'crazy-mix',
+    original: 'Mancera Crazy For Oud Eau de Parfum',
+    source: 'https://www.manceraparfums.com/en/oriental/86-crazy-for-oud.html',
+    notes: [
+      { name_en: 'Bergamot', name_ar: 'البرغموت' },
+      { name_en: 'Laotian oud', name_ar: 'العود اللاوسي' },
+      { name_en: 'Leather', name_ar: 'الجلود' },
+      { name_en: 'Bulgarian rose', name_ar: 'الورد البلغاري' },
+      { name_en: 'White magnolia', name_ar: 'الماغنوليا البيضاء' },
+      { name_en: 'Tiramisu', name_ar: 'التيراميسو' },
+      { name_en: 'Patchouli', name_ar: 'الباتشولي' },
+      { name_en: 'Vanilla', name_ar: 'الفانيلا' },
+      { name_en: 'White musk', name_ar: 'المسك الأبيض' },
+    ],
+  },
+  {
+    slug: 'coco-mademoiselle',
+    original: 'Chanel Coco Mademoiselle Eau de Parfum',
+    source: 'https://www.chanel.com/us/fragrance/p/116420/coco-mademoiselle-eau-de-parfum-spray/',
+    notes: [
+      { name_en: 'Orange', name_ar: 'البرتقال' },
+      { name_en: 'Jasmine', name_ar: 'الياسمين' },
+      { name_en: 'May rose', name_ar: 'ورد مايو' },
+      { name_en: 'Patchouli', name_ar: 'الباتشولي' },
+      { name_en: 'Vetiver', name_ar: 'نجيل الهند' },
+    ],
+  },
+  {
+    slug: 'kayali-marshmallow',
+    original: 'KAYALI Yum Boujee Marshmallow 81 Eau de Parfum',
+    source: 'https://www.youtube.com/watch?v=9iorwEgVYVI',
+    notes: [
+      { name_en: 'Freesia', name_ar: 'الفريزيا' },
+      { name_en: 'Strawberry', name_ar: 'الفراولة' },
+      { name_en: 'Pink marshmallow', name_ar: 'المارشميلو الوردي' },
+      { name_en: 'Coconut', name_ar: 'جوز الهند' },
+      { name_en: 'Whipped vanilla', name_ar: 'الفانيلا المخفوقة' },
+      { name_en: 'Pink musk', name_ar: 'المسك الوردي' },
+    ],
+  },
+  {
+    slug: 'imperial-valley',
+    original: 'Gissah Imperial Valley',
+    source: 'https://sa.gissah.com/en/imperial-valley/p1100098613',
+    notes: [
+      { name_en: 'Davana', name_ar: 'الدافانا' },
+      { name_en: 'White amber', name_ar: 'العنبر الأبيض' },
+      { name_en: 'Oud', name_ar: 'العود' },
+      { name_en: 'Musk', name_ar: 'المسك' },
+      { name_en: 'Leather', name_ar: 'الجلود' },
+    ],
+  },
+  {
+    slug: 'alfareed',
+    original: 'Arabian Oud Al Fareed',
+    source: 'https://om.arabianoud.com/ar/0301020498-alfareed-50-ml',
+    notes: [
+      { name_en: 'Bergamot', name_ar: 'البرغموت' },
+      { name_en: 'Akigalawood', name_ar: 'أكيغالاود' },
+      { name_en: 'Oud', name_ar: 'العود' },
+      { name_en: 'Amber', name_ar: 'العنبر' },
+    ],
+  },
+  {
+    slug: 'madawi',
+    original: 'Arabian Oud Madawi',
+    source: 'https://ae.arabianoud.com/en/0301020495-madawi-50-ml',
+    notes: [
+      { name_en: 'Pineapple', name_ar: 'الأناناس' },
+      { name_en: 'Orange blossom', name_ar: 'زهر البرتقال' },
+      { name_en: 'Patchouli', name_ar: 'الباتشولي' },
+      { name_en: 'Musk', name_ar: 'المسك' },
+    ],
+  },
+  {
+    slug: 'valentino-born-intense',
+    original: 'Valentino Donna Born in Roma Intense Eau de Parfum',
+    source:
+      'https://www.valentino-beauty.us/fragrances/fragrances-women/born-in-roma-donna-intense/born-in-roma-donna-eau-de-parfum-intense-3614273790840.html',
+    notes: [
+      { name_en: 'Bourbon vanilla', name_ar: 'فانيلا بوربون' },
+      { name_en: 'Bergamot', name_ar: 'البرغموت' },
+      { name_en: 'Blackcurrant', name_ar: 'الكشمش الأسود' },
+      { name_en: 'Jasmine', name_ar: 'الياسمين' },
+      { name_en: 'Benzoin', name_ar: 'راتنج البنزوين' },
+    ],
+  },
+  {
+    slug: 'vanilla-powder',
+    original: 'Matiere Premiere Vanilla Powder Eau de Parfum',
+    source: 'https://matiere-premiere.com/en/products/vanilla-powder',
+    notes: [
+      { name_en: 'Madagascar vanilla', name_ar: 'فانيلا مدغشقر' },
+      { name_en: 'Coconut powder', name_ar: 'بودرة جوز الهند' },
+      { name_en: 'Palo santo', name_ar: 'خشب البالو سانتو' },
+      { name_en: 'White musk', name_ar: 'المسك الأبيض' },
+    ],
+  },
+  {
+    slug: 'tobacco-vanille',
+    original: 'Tom Ford Tobacco Vanille Eau de Parfum',
+    source: 'https://www.tomfordbeauty.com/products/tobacco-vanille-eau-de-parfum',
+    notes: [
+      { name_en: 'Tobacco leaf', name_ar: 'أوراق التبغ' },
+      { name_en: 'Ginger', name_ar: 'الزنجبيل' },
+      { name_en: 'Spices', name_ar: 'التوابل' },
+      { name_en: 'Tonka bean', name_ar: 'حبوب التونكا' },
+      { name_en: 'Cocoa', name_ar: 'الكاكاو' },
+      { name_en: 'Fruit accord', name_ar: 'نوتات فاكهية' },
+      { name_en: 'Vanilla', name_ar: 'الفانيلا' },
+    ],
+  },
+  {
+    slug: 'rosendo-5',
+    original: 'Rosendo Mateu No 5 Eau de Parfum',
+    source: 'https://rosendomateu.com/producto/rosendo-mateu-5/',
+    notes: [
+      { name_en: 'Lily of the valley', name_ar: 'زنبق الوادي' },
+      { name_en: 'Saffron', name_ar: 'الزعفران' },
+      { name_en: 'Spices', name_ar: 'التوابل' },
+      { name_en: 'Carnation', name_ar: 'زهور القرنفل' },
+      { name_en: 'Vanilla', name_ar: 'الفانيلا' },
+      { name_en: 'Amber', name_ar: 'العنبر' },
+      { name_en: 'White musk', name_ar: 'المسك الأبيض' },
+      { name_en: 'Tonka bean', name_ar: 'حبوب التونكا' },
+      { name_en: 'Strawberry', name_ar: 'الفراولة' },
+    ],
+  },
+  {
+    slug: 'sand-dance',
+    original: 'Stéphane Humbert Lucas Sand Dance Eau de Parfum',
+    source: 'https://stephanehumbertlucas.com/collections/all/products/sand-dance',
+    notes: [
+      { name_en: 'Whisky cream', name_ar: 'كريمة الويسكي' },
+      { name_en: 'Mandarin', name_ar: 'الماندرين' },
+      { name_en: 'Coriander', name_ar: 'الكزبرة' },
+      { name_en: 'Cocoa', name_ar: 'الكاكاو' },
+      { name_en: 'Sandalwood', name_ar: 'خشب الصندل' },
+      { name_en: 'Cashmere wood', name_ar: 'خشب الكشمير' },
+      { name_en: 'Benzoin', name_ar: 'راتنج البنزوين' },
+      { name_en: 'Cedar', name_ar: 'خشب الأرز' },
+      { name_en: 'Styrax', name_ar: 'راتنج الستيراكس' },
+      { name_en: 'Patchouli', name_ar: 'الباتشولي' },
+      { name_en: 'Tonka bean', name_ar: 'حبوب التونكا' },
+    ],
+  },
+  {
+    slug: 'stronger-with-you-intensely',
+    original: 'Armani Stronger With You Intensely Eau de Parfum',
+    source:
+      'https://www.giorgioarmanibeauty-usa.com/fragrances/emporio-armani-stronger-with-you-intensely/3614272225701.html',
+    notes: [
+      { name_en: 'Pink pepper', name_ar: 'الفلفل الوردي' },
+      { name_en: 'Chestnut', name_ar: 'الكستناء' },
+      { name_en: 'Lavender', name_ar: 'اللافندر' },
+      { name_en: 'Sage', name_ar: 'المريمية' },
+      { name_en: 'Amber woods', name_ar: 'أخشاب عنبرية' },
+      { name_en: 'Vanilla', name_ar: 'الفانيلا' },
+    ],
+  },
+  {
+    slug: 'ani-nishane',
+    original: 'Nishane Ani Extrait de Parfum',
+    source: 'https://nishane.com/product/ani/',
+    notes: [
+      { name_en: 'Bergamot', name_ar: 'البرغموت' },
+      { name_en: 'Blue ginger', name_ar: 'الزنجبيل الأزرق' },
+      { name_en: 'Green notes', name_ar: 'نوتات خضراء' },
+      { name_en: 'Pink pepper', name_ar: 'الفلفل الوردي' },
+      { name_en: 'Blackcurrant', name_ar: 'الكشمش الأسود' },
+      { name_en: 'Cardamom', name_ar: 'الهيل' },
+      { name_en: 'Turkish rose', name_ar: 'الورد التركي' },
+      { name_en: 'Ambergris', name_ar: 'العنبر الرمادي' },
+      { name_en: 'Benzoin', name_ar: 'راتنج البنزوين' },
+      { name_en: 'Cedar', name_ar: 'خشب الأرز' },
+      { name_en: 'Musk', name_ar: 'المسك' },
+      { name_en: 'Sandalwood', name_ar: 'خشب الصندل' },
+      { name_en: 'Vanilla', name_ar: 'الفانيلا' },
+    ],
+  },
+  {
+    slug: 'invictus-elixir',
+    original: 'Rabanne Invictus Victory Elixir Parfum Intense',
+    source:
+      'https://www.rabanne.com/ww/en/fragrance/p/invictus-victory-elixir--000000000065188730_BASE',
+    notes: [
+      { name_en: 'Tonka bean', name_ar: 'حبوب التونكا' },
+      { name_en: 'Incense', name_ar: 'البخور' },
+      { name_en: 'Woody notes', name_ar: 'نوتات خشبية' },
+    ],
+  },
+  {
+    slug: 'naxos',
+    original: 'Xerjoff Naxos Eau de Parfum',
+    source: 'https://www.xerjoff.com/en-uk/products/naxos-eau-de-parfum',
+    notes: [
+      { name_en: 'Lemon', name_ar: 'الليمون' },
+      { name_en: 'Bergamot', name_ar: 'البرغموت' },
+      { name_en: 'Lavender', name_ar: 'اللافندر' },
+      { name_en: 'Omani incense', name_ar: 'اللبان العماني' },
+      { name_en: 'Jasmine sambac', name_ar: 'الياسمين سامباك' },
+      { name_en: 'Honey', name_ar: 'العسل' },
+      { name_en: 'Cinnamon', name_ar: 'القرفة' },
+      { name_en: 'Cashmere', name_ar: 'الكشمير' },
+      { name_en: 'Vanilla', name_ar: 'الفانيلا' },
+      { name_en: 'Tobacco leaf', name_ar: 'أوراق التبغ' },
+      { name_en: 'Tonka bean', name_ar: 'حبوب التونكا' },
+    ],
+  },
+  {
+    slug: 'magic-al-jazeera',
+    original: 'Al Jazeera Perfumes Magic',
+    source: 'https://global.aljazeeraperfumes.com/en/product-details/MAGIC/146',
+    notes: [
+      { name_en: 'Sea salt', name_ar: 'ملح البحر' },
+      { name_en: 'Ozonic notes', name_ar: 'نوتات أوزونية' },
+      { name_en: 'Turkish rose', name_ar: 'الورد التركي' },
+      { name_en: 'Praline', name_ar: 'البرالين' },
+      { name_en: 'Amber', name_ar: 'العنبر' },
+      { name_en: 'Vanilla', name_ar: 'الفانيلا' },
+      { name_en: 'Patchouli', name_ar: 'الباتشولي' },
+    ],
+  },
+  {
+    slug: 'bianco-latte',
+    original: 'Giardini di Toscana Bianco Latte Eau de Parfum',
+    source: 'https://www.giardiniditoscana.com/en/pages/bianco-latte-travel-gift',
+    notes: [
+      { name_en: 'Caramel', name_ar: 'الكراميل' },
+      { name_en: 'Honey', name_ar: 'العسل' },
+      { name_en: 'Coumarin', name_ar: 'الكومارين' },
+      { name_en: 'Vanilla', name_ar: 'الفانيلا' },
+      { name_en: 'White musk', name_ar: 'المسك الأبيض' },
+    ],
+  },
+  {
+    slug: 'black-opium',
+    original: 'Yves Saint Laurent Black Opium Eau de Parfum',
+    source:
+      'https://www.yslbeautyus.com/fragrance/womens-fragrances/black-opium/black-opium-eau-de-parfum/252YSL.html',
+    notes: [
+      { name_en: 'Coffee', name_ar: 'القهوة' },
+      { name_en: 'White flowers', name_ar: 'الزهور البيضاء' },
+      { name_en: 'Vanilla', name_ar: 'الفانيلا' },
+    ],
+  },
+  {
+    slug: 'golden-bloom',
+    original: 'Dior J’adore',
+    source: 'https://www.dior.com/fr_fr/beauty/products/jadore-eau-de-parfum-Y0998031.html',
+    notes: [
+      { name_en: 'Rose', name_ar: 'الورد' },
+      { name_en: 'Ylang-ylang', name_ar: 'الإيلنغ إيلنغ' },
+      { name_en: 'Jasmine grandiflorum', name_ar: 'الياسمين غرانديفلوروم' },
+      { name_en: 'Jasmine sambac', name_ar: 'الياسمين سامباك' },
+    ],
+  },
+  {
+    slug: 'midnight-blue',
+    original: 'Chanel Bleu de Chanel',
+    source: 'https://www.chanel.com/us/fragrance/p/107360/bleu-de-chanel-eau-de-parfum-spray/',
+    // Only the shared cedar/sandalwood signature: store does not specify concentration
+    notes: [
+      { name_en: 'Cedar', name_ar: 'خشب الأرز' },
+      { name_en: 'Sandalwood', name_ar: 'خشب الصندل' },
+    ],
+  },
+];
+
+// These are label/name notes, not a sourced pyramid or a full formula
+export const muskLabelNotes = [
+  { slug: 'tahara-musk', notes: [{ name_en: 'Musk', name_ar: 'المسك' }] },
+  {
+    slug: 'powder-musk',
+    notes: [
+      { name_en: 'Musk', name_ar: 'المسك' },
+      { name_en: 'Powdery notes', name_ar: 'نوتات بودرية' },
+    ],
+  },
+  {
+    slug: 'vanilla-musk',
+    notes: [
+      { name_en: 'Musk', name_ar: 'المسك' },
+      { name_en: 'Vanilla', name_ar: 'الفانيلا' },
+    ],
+  },
+  {
+    slug: 'pomegranate-musk',
+    notes: [
+      { name_en: 'Musk', name_ar: 'المسك' },
+      { name_en: 'Pomegranate', name_ar: 'الرمان' },
+    ],
+  },
+];

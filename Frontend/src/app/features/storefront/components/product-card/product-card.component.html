@@ -1,0 +1,93 @@
+<article class="product-card" [class.silver]="product().audience === 'FOR_HIM'">
+  <div class="product-visual" [class.photo-trial]="isTrial()" [class.previewing]="showSecond()">
+    <a
+      class="product-photo"
+      (pointerenter)="hover()"
+      (pointerleave)="hovered.set(false)"
+      [routerLink]="['/product', product().slug]"
+      [attr.aria-label]="ui.name(product())"
+    >
+      <img
+        class="primary-photo"
+        [src]="image(product())"
+        [alt]="ui.name(product())"
+        loading="lazy"
+        width="600"
+        height="600"
+      />
+      @if (previewImage(); as preview) {
+        <img
+          class="secondary-photo"
+          [src]="preview"
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          width="600"
+          height="600"
+          (error)="failedPreview.set(preview)"
+        />
+      }
+    </a>
+    @if (previewImage()) {
+      <div
+        class="photo-switch"
+        role="group"
+        [attr.aria-label]="ui.t('صور المنتج', 'Product photos')"
+      >
+        <button
+          type="button"
+          [class.active]="!showSecond()"
+          [attr.aria-pressed]="!showSecond()"
+          (click)="selectedSecond.set(false); hovered.set(false)"
+          [attr.aria-label]="ui.t('عرض الصورة الأولى', 'Show first photo')"
+        >
+          <span aria-hidden="true"></span>
+        </button>
+        <button
+          type="button"
+          [class.active]="showSecond()"
+          [attr.aria-pressed]="showSecond()"
+          (click)="selectedSecond.set(true); hovered.set(false)"
+          [attr.aria-label]="ui.t('عرض الصورة الثانية', 'Show second photo')"
+        >
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+    }
+  </div>
+  <div class="card-info">
+    <span class="collection-tag">{{
+      product().product_type === 'MUSK' ? ui.t('المسك', 'Musk') : ui.audience(product().audience)
+    }}</span>
+    <h3>
+      <a [routerLink]="['/product', product().slug]">{{ ui.name(product()) }}</a>
+    </h3>
+    @if (product().product_type !== 'MUSK') {
+      <p class="muted">
+        {{ ui.t('مستوحى من', 'Inspired by') }}
+        <bdi>{{ ui.name(product(), 'inspired_by') || 'ZENITH' }}</bdi>
+      </p>
+    }
+    <div class="price-row">
+      @if (displayedVariant(); as v) {
+        <span>
+          <b>{{ ui.money(v.price) }}</b>
+          <small class="card-size"
+            >{{ v.volume_ml }} ml ·
+            {{
+              v.format === 'FULL_BOTTLE'
+                ? ui.t('زجاجة كاملة', 'Full bottle')
+                : ui.t('تستر', 'Tester')
+            }}</small
+          >
+        </span>
+      }
+      <a
+        class="round-button"
+        [routerLink]="['/product', product().slug]"
+        [attr.aria-label]="ui.t('اختار حجم', 'Choose size for') + ' ' + ui.name(product())"
+        ><z-icon name="bag"
+      /></a>
+    </div>
+  </div>
+</article>

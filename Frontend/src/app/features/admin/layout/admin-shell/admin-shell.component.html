@@ -1,0 +1,72 @@
+@if (!api.admin()) {
+  <z-admin-login />
+} @else {
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <z-brand [admin]="true" /><span class="sidebar-caption">{{
+        ui.t('مساحة عملك', 'YOUR WORKSPACE')
+      }}</span>
+      <nav [attr.aria-label]="ui.t('إدارة المتجر', 'Store management')">
+        @for (item of tabs; track item.key) {
+          <button
+            [class.active]="tab() === item.key"
+            [attr.aria-current]="tab() === item.key ? 'page' : null"
+            (click)="select(item.key)"
+          >
+            <z-icon [name]="item.icon" />{{ ui.t(item.ar, item.en) }}
+          </button>
+        }
+      </nav>
+      <div class="sidebar-bottom">
+        <a routerLink="/" target="_blank" rel="noopener">{{
+          ui.t('فتح المتجر', 'Open storefront')
+        }}</a>
+        <div class="sidebar-account">
+          <span class="account-avatar" aria-hidden="true">Z</span>
+          <div>
+            <b>{{ ui.t('مساحة عمل زينيث', 'ZENITH workspace') }}</b>
+            <p>{{ api.admin()?.email }}</p>
+          </div>
+        </div>
+        <button (click)="logout()" [disabled]="busy()">
+          {{ ui.t('تسجيل الخروج', 'Sign out') }}
+        </button>
+      </div>
+    </aside>
+    <main id="main" class="admin-main">
+      <header class="admin-top">
+        <div class="admin-breadcrumb">
+          <span>ZENITH</span><span aria-hidden="true">/</span><b>{{ heading() }}</b>
+        </div>
+        <div class="actions">
+          <span class="workspace-date">{{ today() }}</span><button
+            class="language"
+            (click)="ui.toggle()"
+          >
+            {{ ui.lang() === 'ar' ? 'EN' : 'عربي' }}
+          </button>
+        </div>
+      </header>
+      @switch (tab()) {
+        @case ('orders') {
+          <z-admin-orders />
+        }
+        @case ('products') {
+          <z-admin-products />
+        }
+        @case ('shipping') {
+          <z-admin-shipping />
+        }
+        @case ('reviews') {
+          <z-admin-reviews />
+        }
+        @case ('promotions') {
+          <z-admin-promotions />
+        }
+        @default {
+          <z-admin-dashboard (navigate)="select($event)" />
+        }
+      }
+    </main>
+  </div>
+}

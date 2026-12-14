@@ -1,0 +1,541 @@
+<div class="section-heading">
+  <div>
+    <h1>{{ ui.t('المنتجات والمخزون', 'Products & stock') }}</h1>
+    <p class="muted">{{ total() }} {{ ui.t('منتج', 'products') }}</p>
+  </div>
+  <button class="button gold" (click)="newProduct()">
+    + {{ ui.t('منتج جديد', 'New product') }}
+  </button>
+</div>
+<form class="admin-filters panel" (ngSubmit)="page.set(1); load()">
+  <label
+    >{{ ui.t('بحث', 'Search')
+    }}<input
+      [(ngModel)]="search"
+      name="search"
+      maxlength="100"
+      [placeholder]="ui.t('اسم العطر أو مصدر الإلهام', 'Fragrance or inspiration')" /></label
+  ><button class="button navy" [disabled]="busy()">{{ ui.t('بحث', 'Search') }}</button>
+</form>
+@if (error()) {
+  <div class="notice error" role="alert">{{ error() }}</div>
+}
+<div class="panel table-scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>{{ ui.t('المنتج', 'Product') }}</th>
+        <th>{{ ui.t('المجموعة', 'Collection') }}</th>
+        <th>{{ ui.t('السعر من', 'From') }}</th>
+        <th>{{ ui.t('المتاح / المحجوز', 'Available / reserved') }}</th>
+        <th>{{ ui.t('الظهور', 'Visibility') }}</th>
+        <th>{{ ui.t('إدارة', 'Manage') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (p of products(); track p.id) {
+        <tr>
+          <td>
+            <button
+              type="button"
+              class="product-cell-trigger"
+              [disabled]="busy()"
+              (click)="edit(p)"
+            >
+              <span class="product-cell">
+                <img [src]="image(p)" alt="" width="60" height="72" />
+                <span
+                  >{{ ui.name(p) }}<small dir="ltr">{{ p.slug }}</small></span
+                >
+              </span>
+            </button>
+          </td>
+          <td>{{ ui.audience(p.audience) }}</td>
+          <td>
+            {{ p.from_price === null ? ui.t('غير محدد', 'Not set') : ui.money(p.from_price) }}
+          </td>
+          <td>{{ available(p) }} / {{ reserved(p) }}</td>
+          <td>
+            <span class="pill" [class.good]="visibility(p) === 'visible'">
+              @switch (visibility(p)) {
+                @case ('visible') {
+                  {{ ui.t('ظاهر', 'Visible') }}
+                }
+                @case ('archived') {
+                  {{ ui.t('مؤرشف', 'Archived') }}
+                }
+                @default {
+                  {{ ui.t('ناقص حجم وسعر', 'Needs a size & price') }}
+                }
+              }
+            </span>
+          </td>
+          <td>
+            <div class="actions">
+              <button type="button" class="text-link" [disabled]="busy()" (click)="edit(p)">
+                {{ ui.t('تعديل', 'Edit') }}
+              </button>
+              @if (p.active) {
+                <button
+                  type="button"
+                  class="text-link"
+                  [disabled]="busy()"
+                  (click)="archiveProduct(p)"
+                >
+                  {{ ui.t('أرشفة', 'Archive') }}
+                </button>
+              } @else {
+                <button
+                  type="button"
+                  class="text-link"
+                  [disabled]="busy()"
+                  (click)="restoreProduct(p)"
+                >
+                  {{ ui.t('استعادة', 'Restore') }}
+                </button>
+              }
+              <button
+                type="button"
+                class="text-link danger-link"
+                [disabled]="busy()"
+                (click)="permanentlyDeleteProduct(p)"
+              >
+                {{ ui.t('حذف نهائي', 'Delete permanently') }}
+              </button>
+            </div>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="6">
+            {{
+              busy()
+                ? ui.t('جاري التحميل', 'Loading')
+                : ui.t('لا توجد منتجات مطابقة', 'No matching products')
+            }}
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+<div class="pagination">
+  <button
+    class="button outline"
+    [disabled]="page() <= 1 || busy()"
+    (click)="page.set(page() - 1); load()"
+  >
+    {{ ui.t('السابق', 'Previous') }}</button><span>{{ page() }}</span
+  ><button
+    class="button outline"
+    [disabled]="page() * 20 >= total() || busy()"
+    (click)="page.set(page() + 1); load()"
+  >
+    {{ ui.t('التالي', 'Next') }}
+  </button>
+</div>
+@if (editing()) {
+  <section class="panel product-editor">
+    <div class="section-heading">
+      <h2>
+        {{ selected() ? ui.t('تعديل المنتج', 'Edit product') : ui.t('منتج جديد', 'New product') }}
+      </h2>
+      <button class="text-link" (click)="editing.set(false)">{{ ui.t('إغلاق', 'Close') }}</button>
+    </div>
+    @if (selected(); as p) {
+      @if (visibility(p) === 'needs-variant') {
+        <div class="notice" role="status">
+          <b>{{
+            ui.t(
+              'المنتج محفوظ، لكنه لسه مش ظاهر في المتجر',
+              'Product saved, but not yet visible in the store'
+            )
+          }}</b>
+          <p>
+            {{
+              ui.t(
+                'أضيفي حجمًا وسعرًا من قسم الأحجام والمخزون، أو فعّلي حجمًا موجودًا رفع الصورة وحده لا يكمل بيانات البيع',
+                'Add an active size and price under Variants & stock, or activate an existing variant An image alone does not complete the sale details'
+              )
+            }}
+          </p>
+        </div>
+      }
+      @if (visibility(p) === 'visible') {
+        <a class="text-link" [routerLink]="['/product', p.slug]" target="_blank" rel="noopener">{{
+          ui.t('عرض المنتج في المتجر', 'View product in store')
+        }}</a>
+      }
+    }
+    <form #productForm="ngForm" (ngSubmit)="saveProduct()">
+      <div class="form-grid">
+        <label
+          >{{ ui.t('الاسم بالعربي', 'Arabic name')
+          }}<input name="name_ar" [(ngModel)]="draft.name_ar" required maxlength="200" /></label
+        ><label
+          >{{ ui.t('الاسم بالإنجليزي', 'English name')
+          }}<input
+            name="name_en"
+            [(ngModel)]="draft.name_en"
+            required
+            maxlength="200"
+            dir="ltr" /></label
+        ><label
+          >{{ ui.t('الرابط المختصر', 'Slug')
+          }}<input
+            name="slug"
+            [(ngModel)]="draft.slug"
+            required
+            maxlength="160"
+            pattern="[a-z0-9]+(-[a-z0-9]+)*"
+            dir="ltr"
+          /><small class="muted">{{
+            ui.t(
+              'رابط مميز لكل منتج، مثل vanilla-musk',
+              'A unique link for each product, such as vanilla-musk'
+            )
+          }}</small></label
+        ><label
+          >{{ ui.t('المجموعة', 'Collection')
+          }}<select name="audience" [(ngModel)]="draft.audience">
+            <option value="FOR_HER">{{ ui.t('لها', 'For her') }}</option>
+            <option value="FOR_HIM">{{ ui.t('له', 'For him') }}</option>
+            <option value="UNISEX">{{ ui.t('للجميع', 'Unisex') }}</option>
+          </select></label
+        ><label
+          >{{ ui.t('الوصف بالعربي', 'Arabic description')
+          }}<textarea
+            name="description_ar"
+            [(ngModel)]="draft.description_ar"
+            required
+            maxlength="10000"
+            rows="3"
+          ></textarea></label
+        ><label
+          >{{ ui.t('الوصف بالإنجليزي', 'English description')
+          }}<textarea
+            name="description_en"
+            [(ngModel)]="draft.description_en"
+            required
+            maxlength="10000"
+            rows="3"
+            dir="ltr"
+          ></textarea></label
+        ><label
+          >{{ ui.t('مستوحى من (عربي)', 'Inspired by (Arabic)')
+          }}<input name="inspired_ar" [(ngModel)]="draft.inspired_by_ar" maxlength="250" /></label
+        ><label
+          >{{ ui.t('مستوحى من (إنجليزي)', 'Inspired by (English)')
+          }}<input
+            name="inspired_en"
+            [(ngModel)]="draft.inspired_by_en"
+            maxlength="250"
+            dir="ltr" /></label
+        ><label
+          >{{ ui.t('نوع المنتج', 'Product type')
+          }}<select name="type" [(ngModel)]="draft.product_type">
+            <option value="PERFUME">{{ ui.t('عطر', 'Perfume') }}</option>
+            <option value="MUSK">{{ ui.t('مسك', 'Musk') }}</option>
+          </select></label
+        >
+        <div class="checks">
+          <label class="check-label"
+            ><input type="checkbox" name="active" [(ngModel)]="draft.active" />{{
+              ui.t(
+                'السماح بعرض المنتج بعد إضافة حجم وسعر',
+                'Show in store once an active size & price are added'
+              )
+            }}</label
+          ><label class="check-label"
+            ><input type="checkbox" name="featured" [(ngModel)]="draft.featured" />{{
+              ui.t('منتج مميز', 'Featured')
+            }}</label
+          >
+        </div>
+      </div>
+      <button class="button navy" [disabled]="!productForm.valid || busy()">
+        {{ ui.t('حفظ المنتج', 'Save product') }}
+      </button>
+    </form>
+    @if (!selected()) {
+      <p class="muted">
+        {{
+          ui.t(
+            'احفظي المنتج أولًا، وبعدها تقدري تضيفي نوتات العطر من نفس الصفحة',
+            'Save the product first, then add its scent notes on this page'
+          )
+        }}
+      </p>
+    }
+    @if (selected(); as p) {
+      <div class="sub-panel">
+        <h3>{{ ui.t('الأحجام والمخزون', 'Variants & stock') }}</h3>
+        <p class="muted">
+          {{
+            ui.t(
+              'الزجاجة والتستر لكل واحد مخزون مستقل',
+              'Full bottles and testers have independent stock'
+            )
+          }}
+        </p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>{{ ui.t('الحجم', 'Size') }}</th>
+                <th>{{ ui.t('السعر', 'Price') }}</th>
+                <th>{{ ui.t('فعلي / محجوز', 'Physical / reserved') }}</th>
+                <th>{{ ui.t('إدارة', 'Manage') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (v of p.variants; track v.id) {
+                <tr>
+                  <td>
+                    {{ v.volume_ml }} ml ·
+                    {{ v.format === 'TESTER' ? ui.t('تستر', 'Tester') : ui.t('كاملة', 'Full') }}
+                  </td>
+                  <td>{{ ui.money(v.price) }}</td>
+                  <td>{{ v.physical_stock }} / {{ v.reserved_stock }}</td>
+                  <td>
+                    <div class="actions">
+                      <button class="text-link" (click)="editVariant(v)">
+                        {{ ui.t('تعديل', 'Edit') }}</button><button
+                        class="text-link"
+                        (click)="stockId.set(v.id); stockHistory.set([]); history(v.id)"
+                      >
+                        {{ ui.t('المخزون', 'Stock') }}
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <button class="text-link" (click)="startVariant()">
+          + {{ ui.t('إضافة حجم', 'Add variant') }}
+        </button>
+        @if (variantOpen()) {
+          <form #variantForm="ngForm" (ngSubmit)="saveVariant()">
+            <p class="muted">
+              {{
+                ui.t(
+                  'أضيفي الحجم والنوع والسعر بالجنيه، ثم احفظي الحجم الكود بيتعمل تلقائيًا وتقدري تضيفي المخزون بعد الحفظ',
+                  'Enter the size, format and price in EGP, then save The code is generated automatically Stock can be added afterwards'
+                )
+              }}
+            </p>
+            <div class="form-grid">
+              <label
+                >{{ ui.t('الحجم بالمل', 'Volume in ml')
+                }}<input
+                  name="volume"
+                  type="number"
+                  [(ngModel)]="variantDraft.volume_ml"
+                  required
+                  min="1"
+                  max="10000"
+                  step="1" /></label
+              ><label
+                >{{ ui.t('النوع', 'Format')
+                }}<select name="format" [(ngModel)]="variantDraft.format">
+                  <option value="FULL_BOTTLE">{{ ui.t('زجاجة كاملة', 'Full bottle') }}</option>
+                  <option value="TESTER">{{ ui.t('تستر', 'Tester') }}</option>
+                </select></label
+              ><label
+                >{{ ui.t('السعر بالجنيه', 'Price in EGP')
+                }}<input
+                  name="price"
+                  [(ngModel)]="variantDraft.price"
+                  required
+                  inputmode="decimal"
+                  pattern="[0-9]+([.][0-9]{1,2})?" /></label
+              ><label class="check-label"
+                ><input type="checkbox" name="variantActive" [(ngModel)]="variantDraft.active" />{{
+                  ui.t('نشط', 'Active')
+                }}</label
+              >
+            </div>
+            <button class="button navy" [disabled]="!variantForm.valid || busy()">
+              {{ ui.t('حفظ الحجم', 'Save variant') }}
+            </button>
+          </form>
+        }
+        @if (stockId()) {
+          <form class="sub-panel" #stockForm="ngForm" (ngSubmit)="adjustStock()">
+            <h3>{{ ui.t('تعديل المخزون', 'Adjust stock') }}</h3>
+            <p class="muted">
+              {{
+                ui.t(
+                  'استخدم عدد موجب للإضافة أو سالب للخصم',
+                  'Use a positive number to add, or negative to subtract'
+                )
+              }}
+            </p>
+            <div class="form-grid">
+              <label
+                >{{ ui.t('التغيير بالقطع', 'Quantity adjustment')
+                }}<input
+                  type="number"
+                  name="delta"
+                  [(ngModel)]="delta"
+                  required
+                  min="-1000000"
+                  max="1000000"
+                  step="1" /></label
+              ><label
+                >{{ ui.t('السبب', 'Reason')
+                }}<input
+                  name="stockReason"
+                  [(ngModel)]="stockReason"
+                  required
+                  minlength="3"
+                  maxlength="1000"
+              /></label>
+            </div>
+            <button class="button navy" [disabled]="!stockForm.valid || !delta || busy()">
+              {{ ui.t('تسجيل الحركة', 'Record adjustment') }}
+            </button>
+          </form>
+          <details>
+            <summary>{{ ui.t('آخر حركات المخزون', 'Recent stock movements') }}</summary>
+            @for (event of stockHistory(); track event.id) {
+              <p>
+                {{ ui.date(event.created_at) }} · {{ event.physical_delta > 0 ? '+' : ''
+                }}{{ event.physical_delta }} / {{ event.reserved_delta }} · {{ event.reason }}
+              </p>
+            }
+          </details>
+        }
+      </div>
+      <div class="sub-panel">
+        <h3>{{ ui.t('صور المنتج', 'Product images') }}</h3>
+        <div class="admin-images">
+          @for (img of p.images; track img.id) {
+            <div>
+              <img
+                [src]="'/api/uploads/public/' + img.upload_id"
+                alt=""
+                width="100"
+                height="120"
+              /><button class="text-link" (click)="removeImage(img.id)">
+                {{ ui.t('إزالة', 'Remove') }}
+              </button>
+            </div>
+          }
+        </div>
+        <form #imageForm="ngForm" (ngSubmit)="addImage()">
+          <div class="form-grid">
+            <label
+              >{{ ui.t('صورة JPEG/PNG/WebP (حتى 5 MB)', 'JPEG/PNG/WebP image (up to 5 MB)')
+              }}<input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                (change)="chooseImage($event)" /></label
+            ><label
+              >{{ ui.t('ترتيب العرض', 'Display order')
+              }}<input
+                type="number"
+                name="imageOrder"
+                [(ngModel)]="imageOrder"
+                required
+                min="0"
+                max="1000"
+                step="1"
+            /></label>
+          </div>
+          <button class="button navy" [disabled]="!imageFile || !imageForm.valid || busy()">
+            {{ ui.t('رفع وإضافة الصورة', 'Upload & attach image') }}
+          </button>
+        </form>
+      </div>
+      <div class="sub-panel">
+        <h3>{{ ui.t('نوتات العطر', 'Scent notes') }}</h3>
+        <p class="muted">
+          {{
+            ui.t(
+              'كل اسم بيظهر في بوكس لوحده. افصل الأسماء بفاصلة. ولتعديل كل نوتة بشكل مستقل، أضفها لوحدها.',
+              'Each name appears in its own box. Separate names with commas. Add notes individually to edit them separately.'
+            )
+          }}
+        </p>
+        @for (note of p.scent_notes; track note.id) {
+          <div class="summary-row scent-note-row">
+            <span
+              >{{ note.name_ar }} <small dir="ltr">{{ note.name_en }}</small></span
+            >
+            <div class="actions">
+              <button type="button" class="text-link" (click)="editNote(note)" [disabled]="busy()">
+                {{ ui.t('تعديل', 'Edit') }}
+              </button>
+              <button
+                type="button"
+                class="text-link"
+                (click)="removeNote(note.id)"
+                [disabled]="busy()"
+              >
+                {{ ui.t('إزالة', 'Remove') }}
+              </button>
+            </div>
+          </div>
+        } @empty {
+          <p class="muted">{{ ui.t('لسه مفيش نوتس للمنتج ده', 'No scent notes added yet') }}</p>
+        }
+        <form id="scent-note-editor" #noteForm="ngForm" (ngSubmit)="saveNote()">
+          <h4>
+            {{
+              noteId()
+                ? ui.t('تعديل النوتة', 'Edit scent note')
+                : ui.t('إضافة نوتة', 'Add scent note')
+            }}
+          </h4>
+          <div class="form-grid">
+            <label
+              >{{ ui.t('الاسم بالعربي', 'Arabic name')
+              }}<input
+                name="noteAr"
+                [(ngModel)]="noteAr"
+                required
+                maxlength="100"
+                dir="rtl" /></label
+            ><label
+              >{{ ui.t('الاسم بالإنجليزي', 'English name')
+              }}<input name="noteEn" [(ngModel)]="noteEn" required maxlength="100" dir="ltr"
+            /></label>
+            <label
+              >{{ ui.t('ترتيب العرض (بداية من 0)', 'Display order (starting at 0)')
+              }}<input
+                type="number"
+                name="noteOrder"
+                [(ngModel)]="noteOrder"
+                required
+                min="0"
+                max="1000"
+                step="1"
+            /></label>
+          </div>
+          <div class="actions">
+            <button
+              class="button navy"
+              [disabled]="
+                !noteForm.valid ||
+                !noteAr.trim() ||
+                !noteEn.trim() ||
+                busy() ||
+                (!noteId() && p.scent_notes.length >= 30)
+              "
+            >
+              {{ noteId() ? ui.t('حفظ التعديل', 'Save changes') : ui.t('إضافة نوتة', 'Add note') }}
+            </button>
+            @if (noteId()) {
+              <button type="button" class="text-link" (click)="resetNote()" [disabled]="busy()">
+                {{ ui.t('إلغاء التعديل', 'Cancel edit') }}
+              </button>
+            }
+          </div>
+        </form>
+      </div>
+    }
+  </section>
+}

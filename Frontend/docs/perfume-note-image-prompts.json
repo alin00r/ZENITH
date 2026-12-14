@@ -1,0 +1,20 @@
+{
+  "tool": "Built-in image_gen",
+  "date": "2026-12-09",
+  "images": [
+    {
+      "slug": "paradise-garden",
+      "path": "D:\\New folder\\ZENITH\\Frontend\\public\\assets\\perfumes\\paradise-garden.webp",
+      "prompt": "Use case: precise-object-edit. Asset: square ecommerce perfume product photo. Edit target: supplied Paradise Garden product photograph. Keep both existing perfume bottles identical: the tall golden ZENITH bottle with silver patterned cap and navy silver-lettered label, and the small emerald green torso bottle on the lower left. Preserve their geometry, proportions, placement, cap, labels, lettering and crisp studio quality. Add only an elegant small photorealistic ingredient still life in the empty lower-right foreground: a fresh split green fig showing its pink interior, a coconut wedge with clean white flesh, and two light tan sandalwood chips. These represent the official key notes coconut water, green fig and sandalwood. Match the existing soft studio light and subtle contact shadows on the seamless pure white background. Keep the ingredients low and arranged coherently around the bottle base, never covering either bottle label or cap, and leave generous clean white space at the edges. Premium restrained catalog photography. No citrus, no bergamot, no tonka beans, no other ingredient props. No added text, note names, typography, badges, graphics or watermarks. Keep the square canvas and complete uncut bottles.",
+      "generated": "C:\\Users\\SaWa\\.codex\\generated_images\\01a24d5c-fd3d-7cf1-907f-0eec9c80ea7c\\exec-8e05c0c5-5658-4625-b092-5e565d1d1fd3.png",
+      "output": "Frontend/public/assets/perfumes/paradise-garden-notes.webp"
+    },
+    {
+      "slug": "black-extreme",
+      "path": "D:\\New folder\\ZENITH\\Frontend\\public\\assets\\perfumes\\black-extreme.webp",
+      "prompt": "Use case: precise-object-edit. Asset: square ecommerce perfume product photo. Edit target: supplied Black Extreme / Noir Extreme product photograph. Keep both existing perfume bottles identical: the tall golden ZENITH bottle with silver patterned cap and navy silver-lettered label, and the small black fluted Tom Ford Noir Extreme bottle on the lower left. Preserve their geometry, proportions, placement, cap, labels, lettering and crisp studio quality. Add only a refined small photorealistic fragrance-note still life in the empty lower-right foreground: a delicate white bitter-orange blossom sprig for neroli, a few fine saffron threads, a small pink rose, two pale tan sandalwood chips, a vanilla pod, and a tiny elegant shallow white dish with a small scoop of creamy Indian kulfi. Arrange these as a restrained cohesive low cluster, with the kulfi as a very small accent, not a food hero. Match the existing soft studio light and subtle contact shadows on the seamless pure white background. Ingredients must never cover either perfume label or cap; retain generous clean white space around the composition. This must match the companion Paradise Garden edited photo: same scale of props, lighting, pure white backdrop, understated premium catalog photography. No unrelated fruit, spices, ribbons or ornaments. No added text, note names, typography, badges, graphics or watermarks. Keep the square canvas and complete uncut bottles.",
+      "generated": "C:\\Users\\SaWa\\.codex\\generated_images\\01a24d5c-fd3d-7cf1-907f-0eec9c80ea7c\\exec-303478db-ff4f-410b-8313-0ff9f99c867a.png",
+      "output": "Frontend/public/assets/perfumes/black-extreme-notes.webp"
+    }
+  ]
+}

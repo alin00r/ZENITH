@@ -1,0 +1,21 @@
+@layer components {
+  @media (hover: hover) and (pointer: fine) {
+    .storefront-motion .button:not(:disabled) {
+      transition:
+        translate 200ms,
+        box-shadow 200ms,
+        background 200ms;
+    }
+    .storefront-motion .button:not(:disabled):hover {
+      translate: 0 -2px;
+    }
+    .storefront-motion .button:not(:disabled):active {
+      translate: 0 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .storefront-motion .button {
+      translate: none !important;
+    }
+  }
+}

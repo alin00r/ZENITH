@@ -1,0 +1,29 @@
+{
+  "tool": "built-in image_gen",
+  "images": [
+    {
+      "name": "for-her",
+      "prompt": "Use case: precise-object-edit / background replacement. Edit this exact square ZENITH category campaign photograph. Change ONLY the dark navy backdrop and dark ambient atmosphere to a clean pure WHITE seamless studio background (#ffffff), bright premium high-key product photography. Preserve the exact complete bottle, its engraved cap, metal colors, gold or silver branding, label lettering, liquid, glass proportions, location and size. Preserve every existing decorative element, ribbons, rose petals, stone/alabaster/gold pedestal, and their positions and colors, but relight naturally for a white studio with subtle soft contact shadows. Preserve the square composition and all existing subject margins, no cropping. White background must fill every empty space, including between loops of ribbons, with no navy patches, dark gradients or dark vignette. Reflect the white environment through the clear glass instead of dark backdrop. Keep the brand label navy/brown exactly as in the source, don't whiten the label or change the product. No extra objects, no new text, no titles, no borders. Opaque pure white background, not transparency.",
+      "source": "D:\\New folder\\ZENITH\\Frontend\\public\\assets\\collections\\for-her.webp",
+      "output": "public/assets/collections/for-her-white.webp"
+    },
+    {
+      "name": "for-him",
+      "prompt": "Use case: precise-object-edit / background replacement. Edit this exact square ZENITH category campaign photograph. Change ONLY the dark navy backdrop and dark ambient atmosphere to a clean pure WHITE seamless studio background (#ffffff), bright premium high-key product photography. Preserve the exact complete bottle, its engraved cap, metal colors, gold or silver branding, label lettering, liquid, glass proportions, location and size. Preserve every existing decorative element, ribbons, rose petals, stone/alabaster/gold pedestal, and their positions and colors, but relight naturally for a white studio with subtle soft contact shadows. Preserve the square composition and all existing subject margins, no cropping. White background must fill every empty space, including between loops of ribbons, with no navy patches, dark gradients or dark vignette. Reflect the white environment through the clear glass instead of dark backdrop. Keep the brand label navy/brown exactly as in the source, don't whiten the label or change the product. No extra objects, no new text, no titles, no borders. Opaque pure white background, not transparency.",
+      "source": "D:\\New folder\\ZENITH\\Frontend\\public\\assets\\collections\\for-him.webp",
+      "output": "public/assets/collections/for-him-white.webp"
+    },
+    {
+      "name": "unisex",
+      "prompt": "Use case: precise-object-edit / background replacement. Edit this exact square ZENITH category campaign photograph. Change ONLY the dark navy backdrop and dark ambient atmosphere to a clean pure WHITE seamless studio background (#ffffff), bright premium high-key product photography. Preserve the exact complete bottle, its engraved cap, metal colors, gold or silver branding, label lettering, liquid, glass proportions, location and size. Preserve every existing decorative element, ribbons, rose petals, stone/alabaster/gold pedestal, and their positions and colors, but relight naturally for a white studio with subtle soft contact shadows. Preserve the square composition and all existing subject margins, no cropping. White background must fill every empty space, including between loops of ribbons, with no navy patches, dark gradients or dark vignette. Reflect the white environment through the clear glass instead of dark backdrop. Keep the brand label navy/brown exactly as in the source, don't whiten the label or change the product. No extra objects, no new text, no titles, no borders. Opaque pure white background, not transparency.",
+      "source": "D:\\New folder\\ZENITH\\Frontend\\public\\assets\\collections\\unisex.webp",
+      "output": "public/assets/collections/unisex-white.webp"
+    },
+    {
+      "name": "musk",
+      "prompt": "Use case: precise-object-edit / background replacement. Edit this exact square ZENITH category campaign photograph. Change ONLY the dark navy backdrop and dark ambient atmosphere to a clean pure WHITE seamless studio background (#ffffff), bright premium high-key product photography. Preserve the exact complete bottle, its engraved cap, metal colors, gold or silver branding, label lettering, liquid, glass proportions, location and size. Preserve every existing decorative element, ribbons, rose petals, stone/alabaster/gold pedestal, and their positions and colors, but relight naturally for a white studio with subtle soft contact shadows. Preserve the square composition and all existing subject margins, no cropping. White background must fill every empty space, including between loops of ribbons, with no navy patches, dark gradients or dark vignette. Reflect the white environment through the clear glass instead of dark backdrop. Keep the brand label navy/brown exactly as in the source, don't whiten the label or change the product. No extra objects, no new text, no titles, no borders. Opaque pure white background, not transparency.",
+      "source": "D:\\New folder\\ZENITH\\Frontend\\public\\assets\\collections\\musk.webp",
+      "output": "public/assets/collections/musk-white.webp"
+    }
+  ]
+}

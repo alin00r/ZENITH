@@ -1,0 +1,203 @@
+<section class="section checkout-section">
+  <span class="eyebrow">ONE STEP CLOSER</span>
+  <h1>{{ ui.t('عطرك في طريقه ليك', 'Make it yours') }}</h1>
+  <p class="muted">
+    {{
+      ui.t('كمّل بياناتك، وسيب الباقي علينا', 'Your details Your signature We’ll take it from here')
+    }}
+  </p>
+  @if (error()) {
+    <div class="notice error" role="alert">{{ error() }}</div>
+  }
+  @if (uncertain()) {
+    <div class="notice" role="alert">
+      {{
+        ui.t(
+          'نتيجة الطلب لسه مش مؤكدة اضغط إعادة المحاولة بنفس البيانات لتجنب إنشاء طلب مكرر متقفلش الصفحة لحد ما تظهر النتيجة',
+          'The checkout result is uncertain Retry with the same details to avoid a duplicate order Keep this page open until the result is confirmed'
+        )
+      }}
+    </div>
+  }
+  @if (loading()) {
+    <div class="loading" role="status">
+      {{ ui.t('جاري مراجعة الطلب', 'Checking your order') }}
+    </div>
+  }
+  @if (!store.items().length && !submitted()) {
+    <div class="empty">
+      <p>{{ ui.t('ضيف منتج للسلة الأول', 'Add a fragrance to your bag first') }}</p>
+      <a class="button gold" routerLink="/shop">{{
+        ui.t('اكتشف المجموعة', 'Explore the collection')
+      }}</a>
+    </div>
+  } @else {
+    <form class="checkout-layout" #form="ngForm" (ngSubmit)="place()">
+      <div>
+        <fieldset [disabled]="busy() || uncertain() || loading()">
+          <legend>
+            <span class="step-number">1</span>{{ ui.t('بيانات التوصيل', 'Delivery details') }}
+          </legend>
+          <div class="form-grid">
+            <label
+              >{{ ui.t('الاسم بالكامل', 'Full name')
+              }}<input
+                name="customer_name"
+                [(ngModel)]="details.customer_name"
+                autocomplete="name"
+                required
+                minlength="2"
+                maxlength="150" /></label
+            ><label
+              >{{ ui.t('رقم الموبايل', 'Mobile number')
+              }}<input
+                name="phone"
+                [(ngModel)]="details.phone"
+                type="tel"
+                autocomplete="tel"
+                dir="ltr"
+                placeholder="010 0000 0000"
+                required
+                maxlength="30" /></label
+            ><label class="span-2"
+              >{{ ui.t('المحافظة', 'Governorate')
+              }}<select name="governorate" [(ngModel)]="details.governorate_code" required>
+                <option value="" disabled>
+                  {{ ui.t('اختار محافظتك', 'Select your governorate') }}
+                </option>
+                @for (rate of sortedShipping(); track rate.code) {
+                  <option [value]="rate.code">
+                    {{ ui.name(rate) }}
+                  </option>
+                }
+              </select></label
+            ><label class="span-2"
+              >{{ ui.t('المدينة أو المنطقة', 'City or area') }}
+              <input
+                name="city"
+                [(ngModel)]="details.city"
+                autocomplete="address-level2"
+                required
+                minlength="2"
+                maxlength="100"
+                [placeholder]="ui.t('اكتب اسم مدينتك أو منطقتك', 'Enter your city or area')"
+              /> </label
+            ><label class="span-2"
+              >{{ ui.t('العنوان بالتفصيل', 'Full address')
+              }}<textarea
+                name="address"
+                [(ngModel)]="details.address"
+                autocomplete="street-address"
+                required
+                minlength="10"
+                maxlength="1000"
+                rows="3"
+                [placeholder]="
+                  ui.t(
+                    'الشارع، رقم العمارة، الدور، الشقة، علامة مميزة',
+                    'Street, building, floor, apartment, nearby landmark'
+                  )
+                "
+              ></textarea></label
+            ><label class="span-2"
+              >{{ ui.t('ملاحظات التوصيل (اختياري)', 'Delivery notes (optional)')
+              }}<textarea
+                name="notes"
+                [(ngModel)]="details.notes"
+                rows="2"
+                maxlength="1000"
+              ></textarea>
+            </label>
+          </div>
+        </fieldset>
+        <fieldset [disabled]="busy() || uncertain() || loading()">
+          <legend>
+            <span class="step-number">2</span>{{ ui.t('طريقة الدفع', 'Payment method') }}
+          </legend>
+          <div class="payment-options">
+            @for (method of paymentOptions; track method) {
+              <label
+                class="payment-option"
+                [class.selected]="details.payment_method === method"
+                [class.unavailable]="!methods().includes(method)"
+                ><input
+                  type="radio"
+                  name="payment_method"
+                  [value]="method"
+                  [(ngModel)]="details.payment_method"
+                  [disabled]="!methods().includes(method)"
+                  required
+                /><span
+                  class="payment-mark"
+                  [class.vodafone]="method === 'VODAFONE_CASH'"
+                  [class.instapay]="method === 'INSTAPAY'"
+                  >{{
+                    method === 'CASH_ON_DELIVERY' ? 'COD' : method === 'INSTAPAY' ? 'IP' : 'VF'
+                  }}</span
+                ><span
+                  ><b>{{ ui.method(method) }}</b
+                  ><small>{{
+                    !methods().includes(method)
+                      ? ui.t('غير متاح حاليًا', 'Currently unavailable')
+                      : method === 'CASH_ON_DELIVERY'
+                        ? ui.t('ادفع وقت استلام طلبك', 'Pay when your order arrives')
+                        : ui.t(
+                            'بيانات التحويل ورفع الإيصال بعد إنشاء الطلب',
+                            'Transfer details and receipt upload after checkout'
+                          )
+                  }}</small></span
+                ></label
+              >
+            }
+          </div>
+        </fieldset>
+      </div>
+      <aside class="summary-card">
+        <h2>{{ ui.t('طلبك', 'Your order') }}</h2>
+        @for (line of store.lines(); track line.variant_id) {
+          <div class="summary-row">
+            <span
+              >{{ ui.name(line.product)
+              }}<small>{{ line.variant?.volume_ml }} ml × {{ line.quantity }}</small></span
+            ><b>{{ ui.money(line.total) }}</b>
+          </div>
+        }
+        <div class="summary-row">
+          <span>{{ ui.t('الشحن', 'Shipping') }}</span><b>{{
+            details.governorate_code
+              ? ui.money(shippingFee())
+              : ui.t('اختار المحافظة', 'Choose destination')
+          }}</b>
+        </div>
+        <div class="summary-row total">
+          <span>{{ ui.t('الإجمالي', 'Total') }}</span><b>{{
+            ui.money(store.subtotal() + shippingFee())
+          }}</b>
+        </div>
+        <button
+          class="button gold full"
+          type="submit"
+          [disabled]="
+            busy() || loading() || store.preview() || (!uncertain() && (!form.valid || !eligible()))
+          "
+        >
+          {{
+            busy()
+              ? ui.t('جاري تأكيد الطلب', 'Placing your order')
+              : uncertain()
+                ? ui.t('إعادة المحاولة بنفس الطلب', 'Retry this checkout')
+                : ui.t('تأكيد الطلب', 'Place order')
+          }}
+        </button>
+        <p class="secure-note">
+          <z-icon name="check" />{{
+            ui.t(
+              'هنراجع السعر والمخزون قبل تأكيد طلبك',
+              'Prices and stock are verified before placing your order'
+            )
+          }}
+        </p>
+      </aside>
+    </form>
+  }
+</section>

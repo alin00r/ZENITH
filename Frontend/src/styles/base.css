@@ -1,0 +1,175 @@
+@layer base {
+  :root {
+    --ink: #0d1829;
+    --night: #15294a;
+    --gold: #c8a24d;
+    --gold-light: #e8d08a;
+    --silver: #c4cad4;
+    --pearl: #eceff3;
+    --dark-line: #2b3c55;
+    --danger: #a6313d;
+    --serif: 'Bodoni Moda', Georgia, serif;
+    --sans: 'Outfit', 'Tajawal', Arial, sans-serif;
+    --arabic: 'Tajawal', Tahoma, sans-serif;
+    font-size: 16px;
+    color-scheme: light;
+    --arabic-display: var(--arabic);
+    --shadow: 0 8px 28px #0d182908;
+    --muted: #657185;
+    --line: #dce1e8;
+    --paper: #fbfcfd;
+  }
+  body {
+    font-family: var(--sans);
+    color: var(--ink);
+    background: var(--paper);
+    line-height: 1.65;
+  }
+  html[lang='ar'] body {
+    font-family: var(--arabic);
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 500;
+    line-height: 1.25;
+  }
+  h1,
+  h2 {
+    font-family: var(--serif);
+  }
+  html[lang='ar'] :is(h1, h2) {
+    font-family: var(--arabic-display);
+    font-weight: 500;
+    line-height: 1.6;
+  }
+  h1 {
+    font-size: clamp(2rem, 4vw, 3.5rem);
+  }
+  h2 {
+    font-size: clamp(1.5rem, 2.5vw, 2.1rem);
+  }
+  h3 {
+    font-size: 1.1rem;
+  }
+  p {
+    line-height: 1.9;
+  }
+  em {
+    font-style: italic;
+  }
+  html[lang='ar'] em {
+    font-style: normal;
+  }
+  button {
+    border: 0;
+    background: none;
+  }
+  button:disabled {
+    opacity: 0.45;
+  }
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 4px;
+  }
+  ::selection {
+    background: #e8d08a;
+    color: var(--ink);
+  }
+  input,
+  select,
+  textarea {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border: 1px solid #cbd2de;
+    background: white;
+    color: var(--ink);
+    min-height: 48px;
+    border-radius: 5px;
+    transition:
+      border-color 0.18s,
+      box-shadow 0.18s;
+  }
+  textarea {
+    resize: vertical;
+  }
+  select {
+    appearance: none;
+    padding-inline-end: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23637087' stroke-width='1.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+  }
+  html[dir='rtl'] select {
+    background-position: left 12px center;
+  }
+  input[readonly] {
+    background: var(--pearl);
+  }
+  input[type='checkbox'],
+  input[type='radio'] {
+    width: 19px;
+    height: 19px;
+    min-height: 0;
+    accent-color: var(--gold);
+    flex-shrink: 0;
+  }
+  label {
+    display: grid;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+  small {
+    font-size: 0.8rem;
+  }
+  form label {
+    margin-bottom: 1.2rem;
+  }
+  fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0 0 2.5rem;
+  }
+  legend {
+    font-size: 1.25rem;
+    font-weight: 500;
+    margin-bottom: 1.4rem;
+  }
+  details {
+    border-top: 1px solid var(--line);
+    padding: 1.2rem 0;
+    margin-top: 1rem;
+  }
+  summary {
+    cursor: pointer;
+    font-weight: 500;
+  }
+  details p {
+    color: var(--muted);
+    margin-top: 1rem;
+  }
+  .icon {
+    display: inline-flex;
+    width: 23px;
+    height: 23px;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .icon svg {
+    width: 100%;
+    height: 100%;
+  }
+  input:focus,
+  select:focus,
+  textarea:focus {
+    border-color: #aa8d4f;
+    box-shadow: 0 0 0 3px #c8a24d12;
+  }
+}

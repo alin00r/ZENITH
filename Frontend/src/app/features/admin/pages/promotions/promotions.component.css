@@ -1,0 +1,39 @@
+.promotion-editor {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 900px;
+  border-top: 2px solid var(--gold);
+}
+.promotion-editor fieldset {
+  display: grid;
+  gap: 1.25rem;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.promotion-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+}
+.promotion-toggle input {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--gold);
+}
+.promotion-editor textarea {
+  min-height: 8rem;
+  resize: vertical;
+  line-height: 1.7;
+}
+.promotion-preview {
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: #d1bf94;
+  background: var(--ink);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,12 @@
+<dialog
+  #dialog
+  class="receipt-preview"
+  [attr.aria-label]="ui.t('صورة الإيصال الخاص', 'Private receipt image')"
+  (close)="closed.emit()"
+>
+  <button class="button outline" autofocus (click)="dialog.close()">
+    {{ ui.t('إغلاق', 'Close') }}</button><img
+    [src]="url()"
+    [alt]="ui.t('إيصال خاص بالطلب', 'Private order receipt')"
+  />
+</dialog>

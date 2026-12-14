@@ -1,0 +1,124 @@
+<section class="section product-section">
+  <a routerLink="/shop" class="breadcrumb"
+    >{{ ui.t('المجموعة', 'The collection') }} / {{ ui.audience(product()?.audience || '') }}</a
+  >
+  @if (loading()) {
+    <div class="loading" role="status">{{ ui.t('جاري التحميل', 'Loading') }}</div>
+  }
+  @if (error()) {
+    <div class="notice error" role="alert">{{ error() }}</div>
+  }
+  @if (product(); as p) {
+    <div class="product-layout">
+      <div>
+        <div class="product-gallery" [class.notes-gallery]="p.slug === 'black-extreme'">
+          <img [src]="photo() || image(p)" [alt]="ui.name(p)" width="900" height="900" />
+        </div>
+        @if (p.images.length > 1) {
+          <div class="thumbnails">
+            @for (img of p.images; track img.id) {
+              <button
+                (click)="photo.set('/api/uploads/public/' + img.upload_id)"
+                [attr.aria-label]="ui.t('عرض صورة المنتج', 'Show product image')"
+              >
+                <img [src]="'/api/uploads/public/' + img.upload_id" alt="" width="72" height="72" />
+              </button>
+            }
+          </div>
+        }
+      </div>
+      <div class="product-info">
+        <span class="eyebrow"
+          >{{ p.product_type === 'MUSK' ? ui.t('المسك', 'Musk') : ui.audience(p.audience) }} ·
+          ZENITH</span
+        >
+        <h1>{{ ui.name(p) }}</h1>
+        @if (p.product_type !== 'MUSK') {
+          <p class="inspired">
+            {{ ui.t('مستوحى من', 'Inspired by') }}
+            <span dir="auto">{{ ui.name(p, 'inspired_by') || 'ZENITH' }}</span>
+          </p>
+        }
+        <p class="product-price">{{ ui.money(variant()?.price || 0) }}</p>
+        <p class="product-description">{{ ui.name(p, 'description') }}</p>
+        <h2 class="field-title">{{ ui.t('اختار الحجم', 'Choose your size') }}</h2>
+        <div class="variant-options">
+          @for (v of p.variants; track v.id) {
+            <button
+              [class.selected]="selected() === v.id"
+              (click)="selected.set(v.id); quantity.set(1)"
+              [attr.aria-pressed]="selected() === v.id"
+            >
+              <b>{{
+                v.format === 'TESTER' ? ui.t('تستر', 'Tester') : ui.t('زجاجة كاملة', 'Full bottle')
+              }}</b><span>{{ v.volume_ml }} ml · {{ ui.money(v.price) }}</span>
+            </button>
+          }
+        </div>
+        @if (variant(); as v) {
+          <p class="stock-note" [class.out-of-stock]="v.available_stock === 0">
+            {{
+              v.available_stock > 0
+                ? ui.t('متاح في المخزون', 'In stock')
+                : ui.t('غير متاح حاليًا', 'Currently unavailable')
+            }}
+          </p>
+          <div class="buy-row">
+            <div class="quantity">
+              <button
+                (click)="quantity.set(Math.max(1, quantity() - 1))"
+                [attr.aria-label]="ui.t('تقليل الكمية', 'Decrease quantity')"
+                [disabled]="quantity() <= 1"
+              >
+                −</button
+              ><output>{{ quantity() }}</output
+              ><button
+                (click)="quantity.set(Math.min(100, v.available_stock, quantity() + 1))"
+                [attr.aria-label]="ui.t('زيادة الكمية', 'Increase quantity')"
+                [disabled]="quantity() >= v.available_stock || quantity() >= 100"
+              >
+                +
+              </button>
+            </div>
+            <button
+              class="button gold"
+              [disabled]="!v.available_stock || !v.active"
+              (click)="add()"
+            >
+              <z-icon name="bag" />{{ ui.t('أضف للسلة', 'Add to bag') }}
+            </button>
+          </div>
+        }
+        @if (p.scent_notes.length) {
+          <div class="notes reference-notes">
+            <h2>{{ ui.t('نوتات العطر', 'Scent notes') }}</h2>
+            @if (noteReference(); as reference) {
+              <p class="notes-caption">
+                {{ ui.t('نوتات العطر الأصلي المستوحى منه', 'Notes of the original fragrance') }}
+                <span dir="ltr">{{ reference.original }}</span>
+              </p>
+            }
+            <ul class="note-chips">
+              @for (note of p.scent_notes; track note.id) {
+                @for (name of splitNotes(ui.name(note)); track $index) {
+                  <li>{{ name }}</li>
+                }
+              }
+            </ul>
+          </div>
+        }
+        <details>
+          <summary>{{ ui.t('الشحن والدفع', 'Shipping & payment') }}</summary>
+          <p>
+            {{
+              ui.t(
+                'اختار المحافظة في إتمام الطلب لعرض رسوم الشحن وطرق الدفع المتاحة التحويلات بتتأكد بعد مراجعة الإيصال',
+                'Choose your destination at checkout to see shipping fees and available payment methods Transfers are confirmed after receipt review'
+              )
+            }}
+          </p>
+        </details>
+      </div>
+    </div>
+  }
+</section>

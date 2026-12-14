@@ -1,0 +1,52 @@
+<main id="main" class="login-page">
+  <div class="login-visual">
+    <img src="/assets/hero.webp" alt="ZENITH Perfume" width="896" height="1195" />
+    <div>
+      <span class="eyebrow light">BEHIND THE SIGNATURE</span>
+      <h1>
+        {{ ui.t('كل تفصيلة', 'Every detail') }}<br /><em>{{
+          ui.t('بتفرق', 'Beautifully managed')
+        }}</em>
+      </h1>
+    </div>
+  </div>
+  <div class="login-side">
+    <div class="login-top">
+      <z-brand /><button class="language" (click)="ui.toggle()">
+        {{ ui.lang() === 'ar' ? 'EN' : 'عربي' }}
+      </button>
+    </div>
+    <form #form="ngForm" (ngSubmit)="login()">
+      <span class="eyebrow">ZENITH MANAGEMENT</span>
+      <h2>{{ ui.t('أهلًا بعودتك', 'Welcome back') }}</h2>
+      <p class="muted">
+        {{ ui.t('سجّل الدخول لإدارة متجرك', 'Sign in to your store workspace') }}
+      </p>
+      @if (error()) {
+        <div class="notice error" role="alert">{{ error() }}</div>
+      }
+      <label
+        >{{ ui.t('البريد الإلكتروني', 'Email address')
+        }}<input
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+          autocomplete="username"
+          required
+          dir="ltr" /></label
+      ><label
+        >{{ ui.t('كلمة المرور', 'Password')
+        }}<input
+          type="password"
+          name="password"
+          [(ngModel)]="password"
+          autocomplete="current-password"
+          required
+          dir="ltr" /></label
+      ><button class="button gold full" [disabled]="!form.valid || busy()">
+        {{ busy() ? ui.t('جاري الدخول', 'Signing in') : ui.t('تسجيل الدخول', 'Sign in') }}</button
+      ><a routerLink="/" class="text-link">{{ ui.t('الرجوع للمتجر', 'Back to storefront') }}</a>
+    </form>
+    <p class="login-bottom muted">ZENITH PERFUME · STORE MANAGEMENT</p>
+  </div>
+</main>

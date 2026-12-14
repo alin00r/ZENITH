@@ -1,0 +1,149 @@
+<div class="section-heading">
+  <div>
+    <h1>{{ ui.t('الشحن وأسعاره', 'Shipping rates') }}</h1>
+    <p class="muted">
+      {{
+        ui.t(
+          'عدّلي سعر كل محافظة أو أوقفي التوصيل ليها من هنا',
+          'Set each destination’s delivery fee and availability here'
+        )
+      }}
+    </p>
+  </div>
+  <button class="button gold" [disabled]="busy() || loading()" (click)="reset()">
+    + {{ ui.t('إضافة محافظة', 'Add destination') }}
+  </button>
+</div>
+@if (error()) {
+  <div class="notice error" role="alert">{{ error() }}</div>
+}
+@if (editing() || adding()) {
+  <form id="shipping-editor" class="panel shipping-editor" #form="ngForm" (ngSubmit)="save()">
+    <div class="section-heading">
+      <div>
+        <h2>{{ editing() ? ui.name(draft) : ui.t('إضافة محافظة', 'Add destination') }}</h2>
+        <p class="muted">
+          {{ ui.t('السعر الجديد بيطبق على الطلبات الجديدة', 'Updated fees apply to new orders') }}
+        </p>
+      </div>
+      <button type="button" class="text-link" [disabled]="busy()" (click)="cancel()">
+        {{ ui.t('إغلاق', 'Close') }}
+      </button>
+    </div>
+    <fieldset [disabled]="busy()">
+      <div class="shipping-price-fields">
+        <label
+          >{{ ui.t('سعر التوصيل بالجنيه', 'Delivery fee in EGP') }}
+          <input
+            id="shipping-fee"
+            name="fee"
+            [(ngModel)]="draft.fee"
+            required
+            inputmode="decimal"
+            pattern="[0-9]+([.][0-9]{1,2})?"
+            maxlength="9"
+            dir="ltr"
+          />
+        </label>
+        <label class="check-label"
+          ><input type="checkbox" name="enabled" [(ngModel)]="draft.enabled" />{{
+            ui.t('متاح للطلب', 'Available at checkout')
+          }}</label
+        >
+      </div>
+      <details class="shipping-names" [open]="adding()">
+        <summary>{{ ui.t('اسم المحافظة وبياناتها', 'Destination name and details') }}</summary>
+        <div class="form-grid">
+          <label
+            >{{ ui.t('الاسم بالعربي', 'Arabic name')
+            }}<input name="name_ar" [(ngModel)]="draft.name_ar" required maxlength="100"
+          /></label>
+          <label
+            >{{ ui.t('الاسم بالإنجليزي', 'English name')
+            }}<input name="name_en" [(ngModel)]="draft.name_en" required maxlength="100"
+          /></label>
+          <label
+            >{{ ui.t('الكود', 'Code')
+            }}<input
+              name="code"
+              [(ngModel)]="draft.code"
+              [readonly]="editing()"
+              required
+              pattern="[A-Z0-9_-]{2,20}"
+              maxlength="20"
+              dir="ltr"
+              placeholder="CAI"
+          /></label>
+        </div>
+      </details>
+      <div class="actions">
+        <button class="button gold" [disabled]="!form.valid || busy()">
+          {{
+            busy() ? ui.t('جاري الحفظ', 'Saving') : ui.t('حفظ سعر الشحن', 'Save shipping fee')
+          }}</button><button type="button" class="text-link" [disabled]="busy()" (click)="cancel()">
+          {{ ui.t('إلغاء', 'Cancel') }}
+        </button>
+      </div>
+    </fieldset>
+  </form>
+}
+<div class="shipping-list-tools">
+  <label class="shipping-search"
+    >{{ ui.t('ابحثي عن المحافظة', 'Find a destination')
+    }}<input
+      type="search"
+      name="shipping-search"
+      [ngModel]="search()"
+      (ngModelChange)="search.set($event)"
+      maxlength="100"
+      [placeholder]="ui.t('اسم المحافظة', 'Destination name')"
+  /></label>
+  <span class="muted" aria-live="polite"
+    >{{ filteredRates().length }} / {{ rates().length }} {{ ui.t('محافظة', 'destinations') }}</span
+  >
+</div>
+<div class="panel table-scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>{{ ui.t('المحافظة', 'Destination') }}</th>
+        <th>{{ ui.t('سعر التوصيل', 'Delivery fee') }}</th>
+        <th>{{ ui.t('الحالة', 'Status') }}</th>
+        <th>{{ ui.t('تعديل', 'Edit') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (rate of filteredRates(); track rate.code) {
+        <tr
+          [class.shipping-selected]="editing() && draft.code === rate.code"
+          [attr.data-code]="rate.code"
+        >
+          <td>{{ ui.name(rate) }}</td>
+          <td>{{ ui.money(rate.fee) }}</td>
+          <td>
+            <span class="pill" [class.good]="rate.enabled">{{
+              rate.enabled ? ui.t('متاح', 'Enabled') : ui.t('متوقف', 'Disabled')
+            }}</span>
+          </td>
+          <td>
+            <button class="text-link shipping-edit" [disabled]="busy()" (click)="edit(rate)">
+              {{ ui.t('تعديل السعر', 'Edit fee') }}
+            </button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="4">
+            {{
+              loading()
+                ? ui.t('جاري تحميل المحافظات', 'Loading destinations')
+                : search()
+                  ? ui.t('مفيش محافظة بالاسم ده', 'No matching destinations')
+                  : ui.t('لا توجد محافظات مسجلة', 'No shipping destinations yet')
+            }}
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

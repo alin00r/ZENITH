@@ -1,0 +1,32 @@
+{
+  "tool": "built-in image_gen",
+  "approved_master": "public/assets/collections/unisex-white.webp",
+  "images": [
+    {
+      "name": "for-her",
+      "prompt": "Use case: precise-object-edit. Image 1 is the USER-APPROVED composition and MUST remain the exact master layout. Make a closely matching companion category image, NOT a redesign. LOCK the pure white seamless background, square crop, camera, lighting, exact positions and curvature of the two broad flowing METALLIC GOLD and SILVER ribbons, their asymmetrical sweeping figure-eight spiral around the product, and the fine GOLD DUST and soft reflection at ground level. Keep the SAME open white spaces, same subject size, same cap-top height and base height as image 1. NO podium or plinth or stone or fabric or petals, NO symmetric oval ring. The ribbons must look like the swooping metallic sculpture in image 1, not satin or a halo. Entire bottle and cap remain visible. Keep existing ZENITH branding intact. No new text or captions or borders. Preserve the lively gold sparkle at bottom. Keep the exact GOLD ZENITH bottle from image 1 unchanged. For the women's companion, make only a gentle colorway variation: keep the main golden ribbon and change the silver ribbon to soft light ROSE GOLD metallic, retaining its exact shape, position, scale and brushed metal texture. White studio, same restrained neutral lighting as image 1. The product and composition must match image 1 exactly.",
+      "references": [
+        "D:\\New folder\\ZENITH\\Frontend\\public\\assets\\collections\\unisex-white.webp"
+      ],
+      "output": "public/assets/collections/for-her-flow.webp"
+    },
+    {
+      "name": "for-him",
+      "prompt": "Use case: precise-object-edit. Image 1 is the USER-APPROVED composition and MUST remain the exact master layout. Make a closely matching companion category image, NOT a redesign. LOCK the pure white seamless background, square crop, camera, lighting, exact positions and curvature of the two broad flowing METALLIC GOLD and SILVER ribbons, their asymmetrical sweeping figure-eight spiral around the product, and the fine GOLD DUST and soft reflection at ground level. Keep the SAME open white spaces, same subject size, same cap-top height and base height as image 1. NO podium or plinth or stone or fabric or petals, NO symmetric oval ring. The ribbons must look like the swooping metallic sculpture in image 1, not satin or a halo. Entire bottle and cap remain visible. Keep existing ZENITH branding intact. No new text or captions or borders. Preserve the lively gold sparkle at bottom. Image 2 is ONLY the men's product identity reference: use its silver engraved rectangular cap, silver neck and silver ZENITH navy label details on the SAME bottle silhouette as image 1. Replace only the bottle identity; keep the gold-and-silver swooping ribbons and gold dust from image 1 EXACTLY unchanged. Ignore image 2's rock, big arch, shadows and setting entirely.",
+      "references": [
+        "D:\\New folder\\ZENITH\\Frontend\\public\\assets\\collections\\unisex-white.webp",
+        "D:\\New folder\\ZENITH\\Frontend\\public\\assets\\collections\\for-him-white.webp"
+      ],
+      "output": "public/assets/collections/for-him-flow.webp"
+    },
+    {
+      "name": "musk",
+      "prompt": "Use case: precise-object-edit. Image 1 is the USER-APPROVED composition and MUST remain the exact master layout. Make a closely matching companion category image, NOT a redesign. LOCK the pure white seamless background, square crop, camera, lighting, exact positions and curvature of the two broad flowing METALLIC GOLD and SILVER ribbons, their asymmetrical sweeping figure-eight spiral around the product, and the fine GOLD DUST and soft reflection at ground level. Keep the SAME open white spaces, same subject size, same cap-top height and base height as image 1. NO podium or plinth or stone or fabric or petals, NO symmetric oval ring. The ribbons must look like the swooping metallic sculpture in image 1, not satin or a halo. Entire bottle and cap remain visible. Keep existing ZENITH branding intact. No new text or captions or borders. Preserve the lively gold sparkle at bottom. Image 2 is ONLY the musk product identity reference: replace the central bottle in image 1 with its exact tall slim clear ZENITH musk bottle, round blush pink spherical cap, gold collar, dark brown label, gold ZENITH logo and existing Arabic tahara name and rose decoration. Maintain the musk bottle's narrow natural proportions but set its total apparent height equal to image 1's bottle height, top of pink cap and bottom of glass aligned with master's cap top and base. Keep image 1's EXACT sweeping metallic gold-and-silver ribbons and gold dust and white background. Ignore ALL cloth, petals, pedestal and lighting from image 2.",
+      "references": [
+        "D:\\New folder\\ZENITH\\Frontend\\public\\assets\\collections\\unisex-white.webp",
+        "D:\\New folder\\ZENITH\\Frontend\\public\\assets\\collections\\musk-white.webp"
+      ],
+      "output": "public/assets/collections/musk-flow.webp"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+*.log
+.env
+.env.*
+!.env.example
+uploads/
+storage/
+.test-data/
+.tmp/
+.runtime/
+test-storage/
+*.private.postman_environment.json
+.DS_Store
+Thumbs.db

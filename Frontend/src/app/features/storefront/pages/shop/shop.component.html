@@ -1,0 +1,101 @@
+<div class="shop-heading section">
+  <span class="eyebrow">THE COLLECTION</span>
+  <h1>{{ ui.t('اختار بصمتك', 'Find your signature') }}</h1>
+  <p class="muted">
+    {{ ui.t('عالم من الروائح عطر واحد يشبهك', 'A world of fragrances One that feels like you') }}
+  </p>
+</div>
+<section class="section shop-section">
+  <div class="tabs" [attr.aria-label]="ui.t('نوع المجموعة', 'Collection')">
+    @for (value of audiences; track value) {
+      <button
+        [class.active]="!productType() && audience() === value"
+        [attr.aria-pressed]="!productType() && audience() === value"
+        (click)="filter(value)"
+      >
+        {{ value ? ui.audience(value) : ui.t('الكل', 'All fragrances') }}
+      </button>
+    }
+    <button
+      [class.active]="productType() === 'MUSK'"
+      [attr.aria-pressed]="productType() === 'MUSK'"
+      (click)="musk()"
+    >
+      {{ ui.t('المسك', 'Musk') }}
+    </button>
+  </div>
+  <label class="scent-filter" for="scent-family">
+    <span>{{ ui.t('الرائحة', 'Scent') }}</span>
+    <select
+      id="scent-family"
+      name="scent"
+      [ngModel]="scent()?.slug || ''"
+      (ngModelChange)="selectScent($event)"
+    >
+      <option value="">{{ ui.t('كل الروائح', 'All scents') }}</option>
+      @for (family of scents; track family.slug) {
+        <option [value]="family.slug">{{ ui.name(family) }}</option>
+      }
+    </select>
+  </label>
+  <form class="shop-tools" (ngSubmit)="searchNow()">
+    <label class="search-field"
+      ><z-icon name="search" /><input
+        name="search"
+        [(ngModel)]="search"
+        [placeholder]="ui.t('دوّر على عطرك', 'Search your fragrance')"
+        [attr.aria-label]="ui.t('بحث عن العطور', 'Search fragrances')"
+        maxlength="100"
+      /><button type="submit" class="text-link">{{ ui.t('بحث', 'Search') }}</button></label
+    ><label
+      ><span class="sr-only">{{ ui.t('الترتيب', 'Sort') }}</span
+      ><select name="sort" [(ngModel)]="sort" (ngModelChange)="searchNow()">
+        <option value="newest">{{ ui.t('الأحدث', 'Newest first') }}</option>
+        <option value="price_asc">{{ ui.t('السعر: الأقل أولًا', 'Price: low to high') }}</option>
+        <option value="price_desc">{{ ui.t('السعر: الأعلى أولًا', 'Price: high to low') }}</option>
+      </select></label
+    >
+  </form>
+  @if (loading()) {
+    <div class="loading" role="status">{{ ui.t('جاري التحميل', 'Loading') }}</div>
+  }
+  @if (error()) {
+    <div class="notice error" role="alert">
+      {{ error()
+      }}<button class="text-link" (click)="load()">{{ ui.t('حاول تاني', 'Retry') }}</button
+      ><button class="text-link" (click)="preview()">
+        {{ ui.t('معاينة التصميم', 'Preview design') }}
+      </button>
+    </div>
+  }
+  <div class="results-label muted">{{ total() }} {{ ui.t('عطر', 'fragrances') }}</div>
+  <div class="product-grid">
+    @for (product of visible(); track product.id) {
+      <z-product-card [product]="product" />
+    }
+  </div>
+  @if (!loading() && !error() && !visible().length) {
+    <div class="empty">
+      <z-icon name="search" />
+      <h2>{{ ui.t('مفيش عطور مطابقة', 'No fragrances found') }}</h2>
+      <p>{{ ui.t('جرّب مجموعة أو كلمة بحث تانية', 'Try another collection or search term') }}</p>
+    </div>
+  }
+  @if (!store.preview() && total() > limit) {
+    <div class="pagination">
+      <button
+        class="button outline"
+        [disabled]="page() === 1 || loading()"
+        (click)="page.set(page() - 1); load()"
+      >
+        {{ ui.t('السابق', 'Previous') }}</button><span>{{ page() }} / {{ pages() }}</span
+      ><button
+        class="button outline"
+        [disabled]="page() * limit >= total() || loading()"
+        (click)="page.set(page() + 1); load()"
+      >
+        {{ ui.t('التالي', 'Next') }}
+      </button>
+    </div>
+  }
+</section>

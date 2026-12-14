@@ -1,0 +1,2386 @@
+{
+  "info": {
+    "_postman_id": "0772e9bb-6c6c-4458-9b64-5fc2d174af50",
+    "name": "ZENITH PERFUME - Local API Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Import alongside ZENITH.local.postman_environment.json. See README.md in this directory. Run folders 00, 01, 02, 03 in order for automated COD checks. Folders 04/05/06 are manual and must be excluded from a whole-collection Runner run. Localhost only. Setup/checkout/financial requests create real local test records. Export contains no credentials; keep runtime secrets local and never share a populated environment."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{admin_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const base = pm.environment.get('base_url') || '';",
+          "if (!/^https?:\\/\\/(localhost|127\\.0\\.0\\.1)(:\\d+)?\\/api$/.test(base)) throw new Error('Select the ZENITH Local environment. base_url must be a localhost /api URL with no trailing slash.');",
+          "pm.variables.set('now', new Date().toISOString());"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "00 Public checks - safe to run first",
+      "description": "No credentials, products, or seed required. Entire folder is read-only.",
+      "item": [
+        {
+          "name": "Liveness",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/health",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test(\"Liveness is ok\", () => pm.expect(pm.response.json().status === 'ok').to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Database readiness",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/health/ready",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test(\"Database is ready\", () => pm.expect(pm.response.json().status === 'ready').to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Supported shipping",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/shipping",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Enabled payment methods",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/payments/methods",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Catalog - empty is valid",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/products?page=1&limit=20",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test(\"Paginated catalog\", () => pm.expect(Array.isArray(pm.response.json().items) && Number.isInteger(pm.response.json().total)).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Featured catalog",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/products/featured?page=1&limit=20",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin list without session must fail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/admin/orders",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.expect(pm.response.code).to.eql(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 Admin login",
+      "description": "Create your admin with npm run admin:create first. Set admin_email and admin_password only in your local Postman environment.",
+      "item": [
+        {
+          "name": "Login - saves admin_token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/login",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{login_body}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('admin_email') || !pm.environment.get('admin_password')) throw new Error('Set local admin_email and admin_password first. Create an admin using npm run admin:create.');",
+                  "pm.environment.unset('admin_token');",
+                  "pm.variables.set('login_body', JSON.stringify({ email: pm.environment.get('admin_email'), password: pm.environment.get('admin_password') }));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  pm.environment.set('admin_token', data.accessToken);",
+                  "  pm.environment.set('admin_id', data.admin.id);",
+                  "  pm.test(\"Safe admin response\", () => pm.expect(!Object.prototype.hasOwnProperty.call(data.admin, \"password_hash\")).to.eql(true));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Current admin",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/auth/me",
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 Create disposable catalog fixture",
+      "description": "Run this whole folder once before workflows. Creates a uniquely named local product, bottle/tester, stock and shipping rate. Uses a unique TEST-* governorate code so actual rates are not overwritten. Prices and translations are editable examples. No external seed required. Re-running starts a new fixture and resets workflow keys.",
+      "item": [
+        {
+          "name": "01 Create bilingual perfume - saves product_id",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/admin/products",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"postman-midnight-{{fixture_tag}}\",\n  \"name_en\": \"Midnight Blue - Postman Example {{fixture_tag}}\",\n  \"name_ar\": \"ميدنايت بلو - مثال تجريبي\",\n  \"description_en\": \"Disposable local API test perfume\",\n  \"description_ar\": \"عطر تجريبي لاختبار الواجهة البرمجية محلياً\",\n  \"inspired_by_en\": \"Bleu de Chanel\",\n  \"inspired_by_ar\": \"بلو دو شانيل\",\n  \"audience\": \"FOR_HIM\",\n  \"product_type\": \"PERFUME\",\n  \"active\": true,\n  \"featured\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const tag = pm.variables.replaceIn('{{$guid}}').replace(/-/g, '').toLowerCase();",
+                  "pm.environment.set('fixture_tag', tag);",
+                  "pm.environment.set('governorate_code', 'TEST-' + tag.slice(0, 12).toUpperCase());",
+                  "for (const prefix of ['cod','transfer','refund']) for (const suffix of ['key','replay_secret','order_id','order_reference','guest_token','total','submission_id','receipt_id']) pm.environment.unset(prefix + '_' + suffix);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.expect(pm.response.code).to.eql(201));",
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.environment.set('product_id', data.id);",
+                  "  pm.environment.set('product_slug', data.slug);",
+                  "  ",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 Create 55ml full bottle",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/admin/products/{{product_id}}/variants",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"PM-{{fixture_tag}}-55\",\n  \"volume_ml\": 55,\n  \"format\": \"FULL_BOTTLE\",\n  \"price\": 65000,\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.expect(pm.response.code).to.eql(201));",
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.environment.set('bottle_variant_id', data.id);",
+                  "  ",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 Add bottle stock",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/admin/variants/{{bottle_variant_id}}/stock",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"delta\": 10,\n  \"reason\": \"Disposable Postman test stock intake\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.expect(pm.response.code).to.eql(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 Create paid 5ml tester",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/admin/products/{{product_id}}/variants",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"PM-{{fixture_tag}}-5\",\n  \"volume_ml\": 5,\n  \"format\": \"TESTER\",\n  \"price\": 9000,\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.expect(pm.response.code).to.eql(201));",
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.environment.set('tester_variant_id', data.id);",
+                  "  ",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 Add tester stock",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/admin/variants/{{tester_variant_id}}/stock",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"delta\": 10,\n  \"reason\": \"Disposable Postman tester stock intake\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.expect(pm.response.code).to.eql(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 Add separate SAMPLE shipping rate",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/admin/shipping",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{governorate_code}}\",\n  \"name_en\": \"Postman SAMPLE destination\",\n  \"name_ar\": \"وجهة تجريبية لاختبار بوستمان\",\n  \"fee\": 6000,\n  \"enabled\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 Public perfume details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/products/{{product_slug}}",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test(\"From price includes paid tester\", () => pm.expect(pm.response.json().from_price === 9000).to.eql(true));",
+                  "pm.test(\"Private reservation fields absent\", () => pm.expect(pm.response.json().variants.every(v => !Object.prototype.hasOwnProperty.call(v,\"reserved_stock\"))).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 Catalog filtering and sorting",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/products?search={{fixture_tag}}&volume_ml=55&min_price=60000&max_price=70000&sort=price_asc",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test(\"One product, from price still tester price\", () => pm.expect(pm.response.json().total === 1 && pm.response.json().items[0].from_price === 9000).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09 Same-variant filter should return no match",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/products?search={{fixture_tag}}&volume_ml=55&max_price=10000",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test(\"Cheap tester cannot match 55ml filter\", () => pm.expect(pm.response.json().total === 0).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 COD - automated happy path",
+      "description": "Run after folders 01 and 02. Creates one order and records simulated local fulfillment/financial events. No receipt file needed. New full run: rerun fixture setup first. Do not run against real customer data.",
+      "item": [
+        {
+          "name": "01 Create order (resend safely to replay)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{cod_key}}"
+              },
+              {
+                "key": "X-Checkout-Secret",
+                "value": "{{cod_replay_secret}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders",
+            "description": "Creates one real local test order/reservation. Keys persist across resends. Run fixture setup again (or clear this flow’s key and replay secret) before starting a fresh lifecycle. Transfer methods must be enabled/configured in backend .env; a Postman variable cannot enable them.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"variant_id\": \"{{bottle_variant_id}}\",\n      \"quantity\": 1\n    }\n  ],\n  \"customer_name\": \"Postman Test Guest\",\n  \"phone\": \"01000000000\",\n  \"governorate_code\": \"{{governorate_code}}\",\n  \"address\": \"10 Example Street, Cairo, LOCAL TEST ONLY\",\n  \"notes\": \"Disposable Postman test order\",\n  \"payment_method\": \"CASH_ON_DELIVERY\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const suffix of ['key', 'replay_secret']) {",
+                  "  const name = 'cod_' + suffix;",
+                  "  if (!pm.environment.get(name)) {",
+                  "    const bytes = crypto.getRandomValues(new Uint8Array(32));",
+                  "    pm.environment.set(name, Array.from(bytes, n => n.toString(16).padStart(2, '0')).join(''));",
+                  "  }",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.expect(pm.response.code).to.eql(201));",
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.environment.set('cod_order_id', data.id);",
+                  "  pm.environment.set('cod_order_reference', data.reference);",
+                  "  pm.environment.set('cod_guest_token', data.guest_access_token);",
+                  "  pm.environment.set('cod_total', data.total);",
+                  "  pm.test(\"Server total equals subtotal plus shipping\", () => pm.expect(data.total === data.subtotal + data.shipping_fee).to.eql(true));pm.test(\"Guest token hash is never returned\", () => pm.expect(!Object.prototype.hasOwnProperty.call(data, \"guest_token_hash\")).to.eql(true));pm.test(\"Guest token is 32-byte hex\", () => pm.expect(/^[a-f0-9]{64}$/.test(data.guest_access_token)).to.eql(true));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 Replay identical checkout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{cod_key}}"
+              },
+              {
+                "key": "X-Checkout-Secret",
+                "value": "{{cod_replay_secret}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"variant_id\": \"{{bottle_variant_id}}\",\n      \"quantity\": 1\n    }\n  ],\n  \"customer_name\": \"Postman Test Guest\",\n  \"phone\": \"01000000000\",\n  \"governorate_code\": \"{{governorate_code}}\",\n  \"address\": \"10 Example Street, Cairo, LOCAL TEST ONLY\",\n  \"notes\": \"Disposable Postman test order\",\n  \"payment_method\": \"CASH_ON_DELIVERY\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test(\"Same order and guest token\", () => pm.expect(pm.response.json().id === pm.environment.get(\"cod_order_id\") && pm.response.json().guest_access_token === pm.environment.get(\"cod_guest_token\")).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 Changed payload with same key must conflict",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{cod_key}}"
+              },
+              {
+                "key": "X-Checkout-Secret",
+                "value": "{{cod_replay_secret}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"variant_id\": \"{{bottle_variant_id}}\",\n      \"quantity\": 2\n    }\n  ],\n  \"customer_name\": \"Postman Test Guest\",\n  \"phone\": \"01000000000\",\n  \"governorate_code\": \"{{governorate_code}}\",\n  \"address\": \"10 Example Street, Cairo, LOCAL TEST ONLY\",\n  \"notes\": \"Disposable Postman test order\",\n  \"payment_method\": \"CASH_ON_DELIVERY\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.expect(pm.response.code).to.eql(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 Guest lookup",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Guest-Token",
+                "value": "{{cod_guest_token}}"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{cod_order_reference}}",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 Lookup without guest token must fail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/orders/{{cod_order_reference}}",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.expect(pm.response.code).to.eql(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 CONFIRMED",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/admin/orders/{{cod_order_id}}/status",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CONFIRMED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));",
+                  "if (pm.response.code === 200) { pm.test(\"Order status\", () => pm.expect(pm.response.json().status === 'CONFIRMED').to.eql(true)); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 PREPARING",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/admin/orders/{{cod_order_id}}/status",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PREPARING\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));",
+                  "if (pm.response.code === 200) { pm.test(\"Order status\", () => pm.expect(pm.response.json().status === 'PREPARING').to.eql(true)); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 SHIPPED",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/admin/orders/{{cod_order_id}}/status",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"SHIPPED\",\n  \"courier_name\": \"Postman manual test courier\",\n  \"tracking_reference\": \"PM-{{cod_order_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));",
+                  "if (pm.response.code === 200) { pm.test(\"Order status\", () => pm.expect(pm.response.json().status === 'SHIPPED').to.eql(true)); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09 Shipping does not collect money",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/admin/orders/{{cod_order_id}}",
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test(\"COD remains unpaid after shipping\", () => pm.expect(pm.response.json().status === \"SHIPPED\" && pm.response.json().payment_status === \"UNPAID\").to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10 DELIVERED",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/admin/orders/{{cod_order_id}}/status",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"DELIVERED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));",
+                  "if (pm.response.code === 200) { pm.test(\"Order status\", () => pm.expect(pm.response.json().status === 'DELIVERED').to.eql(true)); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11 Record full collection (external action)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/admin/orders/{{cod_order_id}}/collection",
+            "description": "Local simulated financial record only. The backend does not execute an external payment/refund. Uses exact server-returned total and a fresh explicit UTC timestamp.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": {{cod_total}},\n  \"reference\": \"POSTMAN-{{cod_order_id}}-collection\",\n  \"occurred_at\": \"{{now}}\",\n  \"note\": \"LOCAL TEST: manually recorded external full amount\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.expect(pm.response.code).to.eql(201));",
+                  "if (pm.response.code === 201) { pm.test(\"Payment status\", () => pm.expect(pm.response.json().payment_status === 'COLLECTED').to.eql(true)); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12 Record full remittance (external action)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/admin/orders/{{cod_order_id}}/remittance",
+            "description": "Local simulated financial record only. The backend does not execute an external payment/refund. Uses exact server-returned total and a fresh explicit UTC timestamp.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": {{cod_total}},\n  \"reference\": \"POSTMAN-{{cod_order_id}}-remittance\",\n  \"occurred_at\": \"{{now}}\",\n  \"note\": \"LOCAL TEST: manually recorded external full amount\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.expect(pm.response.code).to.eql(201));",
+                  "if (pm.response.code === 201) { pm.test(\"Payment status\", () => pm.expect(pm.response.json().payment_status === 'SETTLED').to.eql(true)); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "13 Order payment and transition history",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/admin/orders/{{cod_order_id}}",
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 Transfer - manual receipt and fulfillment",
+      "description": "Optional. Configure/enable transfer_method in backend .env (Vodafone Cash or InstaPay). Set the Postman transfer_method to the same enum. Use Send one request at a time, select a receipt file, and only approve after external verification. Do not blindly Run the whole folder.",
+      "item": [
+        {
+          "name": "01 Create order (resend safely to replay)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{transfer_key}}"
+              },
+              {
+                "key": "X-Checkout-Secret",
+                "value": "{{transfer_replay_secret}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders",
+            "description": "Creates one real local test order/reservation. Keys persist across resends. Run fixture setup again (or clear this flow’s key and replay secret) before starting a fresh lifecycle. Transfer methods must be enabled/configured in backend .env; a Postman variable cannot enable them.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"variant_id\": \"{{bottle_variant_id}}\",\n      \"quantity\": 1\n    }\n  ],\n  \"customer_name\": \"Postman Test Guest\",\n  \"phone\": \"01000000000\",\n  \"governorate_code\": \"{{governorate_code}}\",\n  \"address\": \"10 Example Street, Cairo, LOCAL TEST ONLY\",\n  \"notes\": \"Disposable Postman test order\",\n  \"payment_method\": \"{{transfer_method}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const suffix of ['key', 'replay_secret']) {",
+                  "  const name = 'transfer_' + suffix;",
+                  "  if (!pm.environment.get(name)) {",
+                  "    const bytes = crypto.getRandomValues(new Uint8Array(32));",
+                  "    pm.environment.set(name, Array.from(bytes, n => n.toString(16).padStart(2, '0')).join(''));",
+                  "  }",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.expect(pm.response.code).to.eql(201));",
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.environment.set('transfer_order_id', data.id);",
+                  "  pm.environment.set('transfer_order_reference', data.reference);",
+                  "  pm.environment.set('transfer_guest_token', data.guest_access_token);",
+                  "  pm.environment.set('transfer_total', data.total);",
+                  "  pm.test(\"Server total equals subtotal plus shipping\", () => pm.expect(data.total === data.subtotal + data.shipping_fee).to.eql(true));pm.test(\"Guest token hash is never returned\", () => pm.expect(!Object.prototype.hasOwnProperty.call(data, \"guest_token_hash\")).to.eql(true));pm.test(\"Guest token is 32-byte hex\", () => pm.expect(/^[a-f0-9]{64}$/.test(data.guest_access_token)).to.eql(true));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 Upload receipt - select file first",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Guest-Token",
+                "value": "{{transfer_guest_token}}"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{transfer_order_reference}}/receipts",
+            "description": "Body > form-data > file: choose your local JPEG/PNG/WebP. Do not set Content-Type manually. Requires an eligible transfer order. On resubmission wait at least 60 seconds since the previous upload.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.expect(pm.response.code).to.eql(201));",
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.environment.set('transfer_submission_id', data.id);",
+                  "  pm.environment.set('transfer_receipt_id', data.upload_id);",
+                  "  ",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 Guest private receipt",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Guest-Token",
+                "value": "{{transfer_guest_token}}"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{transfer_order_reference}}/receipts/{{transfer_receipt_id}}",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test(\"Private cache policy\", () => pm.expect(pm.response.headers.get(\"Cache-Control\") === \"private, no-store\").to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 Receipt is unavailable on public image route",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/uploads/public/{{transfer_receipt_id}}",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.expect(pm.response.code).to.eql(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 COD token cannot read transfer receipt",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Guest-Token",
+                "value": "{{cod_guest_token}}"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{transfer_order_reference}}/receipts/{{transfer_receipt_id}}",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.expect(pm.response.code).to.eql(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 Admin private receipt review",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/admin/orders/{{transfer_order_id}}/receipts/{{transfer_receipt_id}}",
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 APPROVED receipt (manual verification)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/admin/orders/{{transfer_order_id}}/payments/{{transfer_submission_id}}/review",
+            "description": "Only records an admin decision; actual funds must be verified outside the application. Approval reference is stable for retries and unique per test order.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APPROVED\",\n  \"reason\": \"LOCAL TEST: funds verified outside Zenith\",\n  \"transaction_reference\": \"POSTMAN-{{transfer_order_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.expect(pm.response.code).to.eql(201));",
+                  "if (pm.response.code === 201) { pm.test(\"Payment review result\", () => pm.expect(pm.response.json().payment_status === 'APPROVED').to.eql(true));pm.test(\"Approval confirms pending order\", () => pm.expect(pm.response.json().status === 'CONFIRMED').to.eql(true)); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 PREPARING",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/admin/orders/{{transfer_order_id}}/status",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PREPARING\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));",
+                  "if (pm.response.code === 200) { pm.test(\"Order status\", () => pm.expect(pm.response.json().status === 'PREPARING').to.eql(true)); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09 SHIPPED",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/admin/orders/{{transfer_order_id}}/status",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"SHIPPED\",\n  \"courier_name\": \"Manual local test courier\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));",
+                  "if (pm.response.code === 200) { pm.test(\"Order status\", () => pm.expect(pm.response.json().status === 'SHIPPED').to.eql(true)); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10 DELIVERED",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/admin/orders/{{transfer_order_id}}/status",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"DELIVERED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));",
+                  "if (pm.response.code === 200) { pm.test(\"Order status\", () => pm.expect(pm.response.json().status === 'DELIVERED').to.eql(true)); }"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 Transfer - rejection, resubmission and refund",
+      "description": "Optional manual workflow on a separate new transfer order. Configure transfer method first. Choose a file for BOTH upload requests and wait >=60 seconds since the first upload before resubmission. This records simulated local decisions, never external money movement.",
+      "item": [
+        {
+          "name": "01 Create order (resend safely to replay)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{refund_key}}"
+              },
+              {
+                "key": "X-Checkout-Secret",
+                "value": "{{refund_replay_secret}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders",
+            "description": "Creates one real local test order/reservation. Keys persist across resends. Run fixture setup again (or clear this flow’s key and replay secret) before starting a fresh lifecycle. Transfer methods must be enabled/configured in backend .env; a Postman variable cannot enable them.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"variant_id\": \"{{bottle_variant_id}}\",\n      \"quantity\": 1\n    }\n  ],\n  \"customer_name\": \"Postman Test Guest\",\n  \"phone\": \"01000000000\",\n  \"governorate_code\": \"{{governorate_code}}\",\n  \"address\": \"10 Example Street, Cairo, LOCAL TEST ONLY\",\n  \"notes\": \"Disposable Postman test order\",\n  \"payment_method\": \"{{transfer_method}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const suffix of ['key', 'replay_secret']) {",
+                  "  const name = 'refund_' + suffix;",
+                  "  if (!pm.environment.get(name)) {",
+                  "    const bytes = crypto.getRandomValues(new Uint8Array(32));",
+                  "    pm.environment.set(name, Array.from(bytes, n => n.toString(16).padStart(2, '0')).join(''));",
+                  "  }",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.expect(pm.response.code).to.eql(201));",
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.environment.set('refund_order_id', data.id);",
+                  "  pm.environment.set('refund_order_reference', data.reference);",
+                  "  pm.environment.set('refund_guest_token', data.guest_access_token);",
+                  "  pm.environment.set('refund_total', data.total);",
+                  "  pm.test(\"Server total equals subtotal plus shipping\", () => pm.expect(data.total === data.subtotal + data.shipping_fee).to.eql(true));pm.test(\"Guest token hash is never returned\", () => pm.expect(!Object.prototype.hasOwnProperty.call(data, \"guest_token_hash\")).to.eql(true));pm.test(\"Guest token is 32-byte hex\", () => pm.expect(/^[a-f0-9]{64}$/.test(data.guest_access_token)).to.eql(true));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 Upload initial receipt - select file first",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Guest-Token",
+                "value": "{{refund_guest_token}}"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{refund_order_reference}}/receipts",
+            "description": "Body > form-data > file: choose your local JPEG/PNG/WebP. Do not set Content-Type manually. Requires an eligible transfer order. On resubmission wait at least 60 seconds since the previous upload.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.expect(pm.response.code).to.eql(201));",
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.environment.set('refund_submission_id', data.id);",
+                  "  pm.environment.set('refund_receipt_id', data.upload_id);",
+                  "  ",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 REJECTED receipt (manual verification)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/admin/orders/{{refund_order_id}}/payments/{{refund_submission_id}}/review",
+            "description": "Only records an admin decision; actual funds must be verified outside the application. Approval reference is stable for retries and unique per test order.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"REJECTED\",\n  \"reason\": \"LOCAL TEST: funds not found; resubmit corrected proof\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.expect(pm.response.code).to.eql(201));",
+                  "if (pm.response.code === 201) { pm.test(\"Payment review result\", () => pm.expect(pm.response.json().payment_status === 'REJECTED').to.eql(true)); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 Resubmit corrected receipt after 60 seconds - select file first",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Guest-Token",
+                "value": "{{refund_guest_token}}"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{refund_order_reference}}/receipts",
+            "description": "Body > form-data > file: choose your local JPEG/PNG/WebP. Do not set Content-Type manually. Requires an eligible transfer order. On resubmission wait at least 60 seconds since the previous upload.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.expect(pm.response.code).to.eql(201));",
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.environment.set('refund_submission_id', data.id);",
+                  "  pm.environment.set('refund_receipt_id', data.upload_id);",
+                  "  ",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 APPROVED receipt (manual verification)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/admin/orders/{{refund_order_id}}/payments/{{refund_submission_id}}/review",
+            "description": "Only records an admin decision; actual funds must be verified outside the application. Approval reference is stable for retries and unique per test order.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APPROVED\",\n  \"reason\": \"LOCAL TEST: funds verified outside Zenith\",\n  \"transaction_reference\": \"POSTMAN-{{refund_order_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.expect(pm.response.code).to.eql(201));",
+                  "if (pm.response.code === 201) { pm.test(\"Payment review result\", () => pm.expect(pm.response.json().payment_status === 'APPROVED').to.eql(true));pm.test(\"Approval confirms pending order\", () => pm.expect(pm.response.json().status === 'CONFIRMED').to.eql(true)); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 CANCELLED",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/admin/orders/{{refund_order_id}}/status",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CANCELLED\",\n  \"reason\": \"LOCAL TEST: customer cancelled before shipment\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));",
+                  "if (pm.response.code === 200) { pm.test(\"Order status\", () => pm.expect(pm.response.json().status === 'CANCELLED').to.eql(true)); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 Record full refund (external action)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/admin/orders/{{refund_order_id}}/refund",
+            "description": "Local simulated financial record only. The backend does not execute an external payment/refund. Uses exact server-returned total and a fresh explicit UTC timestamp.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": {{refund_total}},\n  \"reference\": \"POSTMAN-{{refund_order_id}}-refund\",\n  \"occurred_at\": \"{{now}}\",\n  \"note\": \"LOCAL TEST: manually recorded external full amount\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.expect(pm.response.code).to.eql(201));",
+                  "if (pm.response.code === 201) { pm.test(\"Payment status\", () => pm.expect(pm.response.json().payment_status === 'REFUNDED').to.eql(true)); }"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 Admin reference requests - send individually",
+      "description": "Optional operations for the fixture/current IDs. Some requests archive/deactivate/remove fixture records; send them last. Uploads require choosing a file. These requests are not an automatically ordered test suite.",
+      "item": [
+        {
+          "name": "List admins",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/admin/admins",
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List all products",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/admin/products?page=1&limit=20",
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Fixture admin details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/admin/products/{{product_id}}",
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Edit featured flag",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/admin/products/{{product_id}}",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"featured\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Edit bottle price",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/admin/variants/{{bottle_variant_id}}",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 66000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Stock history",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/admin/variants/{{bottle_variant_id}}/stock-history",
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin shipping rates",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/admin/shipping",
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Upload public product image - select file",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/admin/uploads",
+            "description": "",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.expect(pm.response.code).to.eql(201));",
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.environment.set('public_upload_id', data.id);",
+                  "  ",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read public image",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/uploads/public/{{public_upload_id}}",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Attach product image",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/admin/products/{{product_id}}/images",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"upload_id\": \"{{public_upload_id}}\",\n  \"display_order\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.expect(pm.response.code).to.eql(201));",
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.environment.set('product_image_id', data.id);",
+                  "  ",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reorder product image",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/admin/products/{{product_id}}/images/{{product_image_id}}",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"upload_id\": \"{{public_upload_id}}\",\n  \"display_order\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add scent note",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/admin/products/{{product_id}}/notes",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name_en\": \"Cedar - editable example\",\n  \"name_ar\": \"أرز - مثال قابل للتعديل\",\n  \"display_order\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.expect(pm.response.code).to.eql(201));",
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.environment.set('note_id', data.id);",
+                  "  ",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Edit and reorder scent note",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/admin/products/{{product_id}}/notes/{{note_id}}",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name_en\": \"Cedar\",\n  \"name_ar\": \"أرز\",\n  \"upload_id\": \"{{public_upload_id}}\",\n  \"display_order\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove product image attachment",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/admin/products/{{product_id}}/images/{{product_image_id}}",
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', () => pm.expect(pm.response.code).to.eql(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove scent note",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/admin/products/{{product_id}}/notes/{{note_id}}",
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', () => pm.expect(pm.response.code).to.eql(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filter admin orders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/admin/orders?payment_method=CASH_ON_DELIVERY&status=DELIVERED&page=1&limit=20",
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin uploads receipt on behalf of guest - select file",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/admin/orders/{{transfer_order_id}}/receipts",
+            "description": "Alternative to guest upload only while transfer order is pending and eligible. Will correctly return 409 after approval/fulfillment.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.expect(pm.response.code).to.eql(201));",
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.environment.set('transfer_submission_id', data.id);",
+                  "  pm.environment.set('transfer_receipt_id', data.upload_id);",
+                  "  ",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Deactivate tester",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/admin/variants/{{tester_variant_id}}",
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Archive fixture product",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/admin/products/{{product_id}}",
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Disable SAMPLE destination",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/admin/shipping",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{governorate_code}}\",\n  \"name_en\": \"Postman SAMPLE destination\",\n  \"name_ar\": \"وجهة تجريبية لاختبار بوستمان\",\n  \"fee\": 6000,\n  \"enabled\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 Logout - run last",
+      "description": "Revokes the current admin session and clears its environment token.",
+      "item": [
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/auth/logout",
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', () => pm.expect(pm.response.code).to.eql(204));",
+                  "if (pm.response.code === 204) pm.environment.unset(\"admin_token\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Session is no longer authorized",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/auth/me",
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.expect(pm.response.code).to.eql(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

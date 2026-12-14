@@ -1,0 +1,297 @@
+<section class="section track-section">
+  <span class="eyebrow">YOUR ZENITH JOURNEY</span>
+  <h1>{{ ui.t('متابعة طلبك', 'Your order, at a glance') }}</h1>
+  @if (error()) {
+    <div class="notice error" role="alert">{{ error() }}</div>
+  }
+  @if (busy() && !order()) {
+    <div class="loading" role="status">{{ ui.t('بنفتح تفاصيل طلبك', 'Opening your order') }}</div>
+  }
+  @if (!order() && !busy()) {
+    <form class="access-form panel" #form="ngForm" (ngSubmit)="findOrder()">
+      <h2>{{ ui.t('تابع طلبك', 'Track your order') }}</h2>
+      <p class="muted">
+        {{
+          ui.t(
+            'اكتب رقم الطلب ورقم الموبايل اللي استخدمته في الطلب.',
+            'Enter your order number and the mobile number used at checkout.'
+          )
+        }}
+      </p>
+      <label
+        >{{ ui.t('رقم الطلب', 'Order number') }}
+        <input
+          name="reference"
+          [(ngModel)]="reference"
+          dir="ltr"
+          required
+          maxlength="40"
+          autocomplete="off"
+          placeholder="ZEN-100001"
+        />
+      </label>
+      <label
+        >{{ ui.t('رقم الموبايل', 'Mobile number') }}
+        <input
+          type="tel"
+          name="phone"
+          [(ngModel)]="phone"
+          dir="ltr"
+          required
+          maxlength="25"
+          autocomplete="tel"
+          placeholder="01xxxxxxxxx"
+        />
+      </label>
+      <button class="button gold" [disabled]="!form.valid || busy()">
+        {{ ui.t('تتبع الطلب', 'Track order') }}
+      </button>
+    </form>
+  }
+  @if (order(); as o) {
+    <div class="notice order-save-notice" role="status">
+      <div>
+        <strong>{{ ui.t('احتفظ برقم الطلب', 'Keep your order number') }}</strong>
+        <p>
+          {{
+            ui.t(
+              'ستحتاج رقم الطلب ورقم الموبايل لمتابعة حالته لاحقًا.',
+              'You will need the order number and mobile number to track it later.'
+            )
+          }}
+        </p>
+      </div>
+      <bdi dir="ltr">{{ o.reference }}</bdi>
+    </div>
+    <header class="order-overview">
+      <div>
+        <span class="order-label">{{ ui.t('رقم الطلب', 'Order number') }}</span>
+        <div class="order-reference-row">
+          <h2 class="order-reference" dir="ltr">{{ o.reference }}</h2>
+          <button
+            type="button"
+            class="order-copy"
+            (click)="copyReference()"
+            [attr.aria-label]="ui.t('نسخ رقم الطلب', 'Copy order number')"
+            [title]="ui.t('نسخ رقم الطلب', 'Copy order number')"
+          >
+            <z-icon name="copy" /><span>{{ ui.t('نسخ', 'Copy') }}</span>
+          </button>
+        </div>
+        <p class="muted order-date">
+          {{ ui.t('تم الطلب', 'Placed on') }} {{ ui.date(o.created_at) }}
+        </p>
+      </div>
+      <div class="order-tools">
+        <button type="button" class="text-link" [disabled]="busy()" (click)="showAllOrders()">
+          {{ ui.t('كل طلباتي', 'All my orders') }}
+        </button>
+        <button type="button" class="order-refresh" [disabled]="busy()" (click)="load()">
+          <z-icon name="refresh" />{{
+            busy() ? ui.t('جاري التحديث', 'Refreshing') : ui.t('تحديث الحالة', 'Refresh status')
+          }}
+        </button>
+      </div>
+    </header>
+    <section class="panel order-status-card" [attr.aria-label]="ui.t('حالة الطلب', 'Order status')">
+      <div class="order-status-intro">
+        <div class="order-status-symbol">
+          <z-icon
+            [name]="o.status === 'SHIPPED' ? 'truck' : o.status === 'DELIVERED' ? 'check' : 'box'"
+          />
+        </div>
+        <div>
+          <span class="order-label">{{ ui.t('حالة طلبك', 'Your order status') }}</span>
+          <h2>{{ ui.status(o.status) }}</h2>
+          <p class="muted">{{ statusMessage(o) }}</p>
+        </div>
+      </div>
+      @if (progress(o.status); as steps) {
+        @if (steps.length) {
+          <ol class="order-progress">
+            @for (step of steps; track step.status; let index = $index) {
+              <li
+                [class.done]="step.state === 'done'"
+                [class.current]="step.state === 'current'"
+                [attr.aria-current]="step.state === 'current' ? 'step' : null"
+              >
+                <span class="progress-dot">
+                  @if (step.state === 'done') {
+                    <z-icon name="check" />
+                  } @else {
+                    {{ index + 1 }}
+                  }
+                </span>
+                <span>{{ ui.status(step.status) }}</span>
+              </li>
+            }
+          </ol>
+        }
+      }
+      @if (o.cancellation_reason) {
+        <p class="order-status-reason">{{ o.cancellation_reason }}</p>
+      }
+    </section>
+    <div class="order-details-layout">
+      <section class="panel order-products">
+        <div class="order-card-heading">
+          <h2><z-icon name="bag" />{{ ui.t('منتجات طلبك', 'Your fragrances') }}</h2>
+          <span class="muted">{{ o.items.length }} {{ ui.t('منتج', 'items') }}</span>
+        </div>
+        @for (item of o.items; track item.id) {
+          <article class="order-product">
+            <img
+              [src]="orderImage(item)"
+              [alt]="ui.name(item)"
+              width="120"
+              height="144"
+              loading="lazy"
+            />
+            <div class="order-product-info">
+              <h3>{{ ui.name(item) }}</h3>
+              <p class="muted">
+                {{
+                  item.format === 'TESTER'
+                    ? ui.t('تستر', 'Tester')
+                    : ui.t('زجاجة كاملة', 'Full bottle')
+                }}
+                · {{ item.volume_ml }} {{ ui.t('مل', 'ml') }}
+              </p>
+              <p class="order-product-quantity">
+                {{ ui.t('الكمية', 'Quantity') }} <b>{{ item.quantity }}</b>
+              </p>
+              <p class="muted order-unit-price">
+                {{ ui.money(item.unit_price) }} {{ ui.t('للقطعة', 'each') }}
+              </p>
+            </div>
+            <strong class="order-line-total">{{ ui.money(item.line_total) }}</strong>
+          </article>
+        }
+        <div class="order-totals">
+          <div class="summary-row">
+            <span>{{ ui.t('قيمة المنتجات', 'Subtotal') }}</span><b>{{ ui.money(o.subtotal) }}</b>
+          </div>
+          <div class="summary-row">
+            <span>{{ ui.t('الشحن', 'Shipping') }}</span><b>{{ ui.money(o.shipping_fee) }}</b>
+          </div>
+          <div class="summary-row total">
+            <span>{{ ui.t('الإجمالي', 'Total') }}</span><b>{{ ui.money(o.total) }}</b>
+          </div>
+        </div>
+      </section>
+      <div class="order-side-details">
+        <section class="panel payment-panel order-payment">
+          <div class="order-card-heading">
+            <h2>{{ ui.t('الدفع', 'Payment') }}</h2>
+            <z-status [value]="o.payment_status" />
+          </div>
+          <p class="order-payment-method">{{ ui.method(o.payment_method) }}</p>
+          @if (o.payment_method === 'CASH_ON_DELIVERY') {
+            <p class="muted">{{ ui.t('الدفع وقت استلام الطلب', 'Pay when your order arrives') }}</p>
+          }
+          @if (o.recipient; as recipient) {
+            <div class="recipient">
+              <span>{{
+                ui.t('بيانات التحويل الخاصة بالطلب', 'Transfer destination for this order')
+              }}</span><b>{{ recipient.display_name }}</b
+              ><code dir="ltr">{{ recipient.recipient }}</code
+              ><button class="text-link" (click)="copyRecipient()">
+                {{ ui.t('نسخ', 'Copy') }}
+              </button>
+            </div>
+          }
+          @if (canUpload()) {
+            <p class="muted">
+              {{
+                ui.t(
+                  'حوّل الإجمالي بالضبط، ثم ارفع صورة الإيصال للمراجعة',
+                  'Transfer the exact total, then upload your receipt for review'
+                )
+              }}
+            </p>
+            <p class="muted">{{ ui.t('المهلة', 'Deadline') }}: {{ ui.date(o.deadline) }}</p>
+            <label class="file-label"
+              >{{ ui.t('اختيار صورة الإيصال', 'Choose receipt image')
+              }}<input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                (change)="chooseReceipt($event)" /></label
+            ><button
+              class="button gold full"
+              [disabled]="!receipt || busy()"
+              (click)="submitReceipt()"
+            >
+              {{ ui.t('إرسال للمراجعة', 'Submit for review') }}
+            </button>
+          }
+          @for (r of o.receipts; track r.id) {
+            <div class="receipt-row">
+              <z-status [value]="r.state" />
+              @if (r.reason) {
+                <p>{{ r.reason }}</p>
+              }
+              <button class="text-link" [disabled]="busy()" (click)="viewReceipt(r.upload_id)">
+                {{ ui.t('عرض الإيصال', 'View receipt') }}
+              </button>
+            </div>
+          }
+        </section>
+        <section class="panel order-delivery">
+          <div class="order-card-heading">
+            <h2><z-icon name="truck" />{{ ui.t('التوصيل', 'Delivery') }}</h2>
+          </div>
+          <dl class="order-delivery-details">
+            <div>
+              <dt>{{ ui.t('الاسم', 'Name') }}</dt>
+              <dd>{{ o.customer_name }}</dd>
+            </div>
+            <div>
+              <dt>{{ ui.t('الموبايل', 'Mobile') }}</dt>
+              <dd>
+                <bdi>{{ o.phone }}</bdi>
+              </dd>
+            </div>
+            <div>
+              <dt>{{ ui.t('العنوان', 'Address') }}</dt>
+              <dd>
+                {{ o.address
+                }}<span class="muted">
+                  @if (o.city) {
+                    {{ o.city }} ·
+                  }
+                  {{ ui.name(o, 'governorate_name') }}</span
+                >
+              </dd>
+            </div>
+            @if (o.notes) {
+              <div>
+                <dt>{{ ui.t('ملاحظات التوصيل', 'Delivery notes') }}</dt>
+                <dd>{{ o.notes }}</dd>
+              </div>
+            }
+            @if (o.courier_name) {
+              <div>
+                <dt>{{ ui.t('شركة الشحن', 'Courier') }}</dt>
+                <dd>{{ o.courier_name }}</dd>
+              </div>
+            }
+            @if (o.tracking_reference) {
+              <div>
+                <dt>{{ ui.t('رقم الشحنة', 'Shipment number') }}</dt>
+                <dd>
+                  <bdi>{{ o.tracking_reference }}</bdi>
+                </dd>
+              </div>
+            }
+          </dl>
+        </section>
+      </div>
+    </div>
+    <button class="text-link muted order-close" (click)="forget()">
+      {{ ui.t('إغلاق بيانات الطلب', 'Close order details') }}
+    </button>
+  }
+  @if (receiptUrl()) {
+    <z-receipt-dialog [url]="receiptUrl()" (closed)="closeReceipt()" />
+  }
+</section>

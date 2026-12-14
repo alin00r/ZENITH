@@ -1,0 +1,14 @@
+# Customer reviews
+
+Run database migrations before deploying the updated API. `CustomerReviews1796947380000` creates the table; `CityAndReviewRatings1796947560000` adds nullable order cities and optional review media, ratings and submission source. Existing order replay payloads without a city remain compatible; the updated checkout requires a city or area.
+
+- `GET /api/reviews` returns up to 60 published reviews, ordered by `display_order`, then newest first. The homepage always offers the review form, including when no reviews are published. Only published numeric ratings contribute to the displayed average.
+- Public `POST /api/reviews` accepts `customer_name` (2–100 trimmed characters), `text` (10–1000 trimmed characters), and an integer `rating` (1–5). It always stores `source=CUSTOMER`, `active=false`, and no media. It returns `{pending:true}`. The database-backed IP limit is 3 attempts per hour, including invalid requests. New submissions pause at 500 saved reviews, allowing moderation without unlimited storage growth.
+- Authenticated `GET /api/admin/reviews` includes hidden reviews, with pending customer submissions first. Administrators can publish, hide or delete submissions. No purchase verification is claimed.
+- Authenticated `POST /api/admin/reviews/media` accepts one multipart `file`: JPEG/PNG/WebP images within the configured image limit, or MP4 H264 video up to 30 MB, 2 minutes and 4096 pixels per dimension. Images use the existing bounded decoding and WebP conversion. The dashboard generates an image cover for a selected video.
+- Authenticated `POST /api/admin/reviews` creates a review. `PUT /api/admin/reviews/:id` replaces editable fields: `customer_name`, `text`, nullable `upload_id`, nullable `poster_upload_id`, `active`, optional nullable integer `rating` (1–5), and integer `display_order` (0–1000). Omitting `rating` preserves the existing score on update. Without media, text must contain at least 10 trimmed characters. Up to 600 reviews can be saved; the public display remains limited to 60. Existing media reviews retain no rating until one is explicitly supplied.
+- Authenticated `DELETE /api/admin/reviews/:id` removes a review from the list. Orphan retention handles unreferenced media later.
+
+Review media must reference public image/video uploads. Receipt uploads cannot be attached, and product images cannot use video uploads. Public media is served with the correct content type and byte-range support for video playback. Published and hidden review references, including covers, are protected from orphan cleanup.
+
+The storefront uses horizontal scroll snapping, explicit previous/next controls and a native modal viewer. It does not autoplay the carousel or preload videos on the homepage. Video playback starts after opening a review. Reduced-motion preferences disable entrance and hover animation. No sample reviews, ratings or verification claims are inserted into the live database.

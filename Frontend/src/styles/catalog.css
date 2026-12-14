@@ -1,0 +1,408 @@
+@layer components {
+  .shop-heading {
+    padding-bottom: 2rem;
+    max-width: none;
+    text-align: center;
+    background: var(--pearl);
+    padding: 3.5rem 1.5rem 2rem;
+  }
+  .shop-section {
+    max-width: 1240px;
+    padding-top: 0;
+  }
+  .tabs {
+    display: flex;
+    border-bottom: 0;
+    overflow-x: auto;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border-radius: 16px;
+    background: var(--pearl);
+    margin-bottom: 1.5rem;
+  }
+  .tabs button {
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    padding: 0.7rem 1.25rem;
+    border-radius: 12px;
+    background: transparent;
+    font-family: inherit;
+    font-weight: 500;
+    transition: color 0.18s;
+  }
+  .tabs button.active,
+  .tabs button:hover,
+  .tabs button:focus-visible {
+    border-color: transparent;
+    color: #8c6b27;
+    background: transparent;
+  }
+  .shop-tools {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: center;
+    margin-bottom: 1.2rem;
+    padding: 0.5rem 0 1.2rem;
+    border-bottom: 1px solid #d5dce6;
+  }
+  .search-field {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border: 1px solid var(--line);
+    width: 100%;
+    font-weight: 400;
+    border-color: #cfd6e1;
+    border-radius: 30px;
+    background: #ffffffa8;
+    max-width: 440px;
+    padding: 0 1rem;
+  }
+  .search-field input {
+    border: 0;
+    background: transparent;
+    padding-inline: 0;
+    outline-offset: 0;
+    min-width: 0;
+    box-shadow: none;
+  }
+  .search-field .text-link {
+    white-space: nowrap;
+  }
+  .shop-tools > label {
+    margin: 0;
+  }
+  .shop-tools select {
+    font-family: inherit;
+    font-weight: 400;
+    min-width: 185px;
+    font-size: 0.875rem;
+    border-radius: 30px;
+    background-color: #ffffffa8;
+    border-color: #cfd6e1;
+  }
+  .shop-tools select option {
+    font: inherit;
+  }
+  .results-label {
+    font-size: 0.875rem;
+    margin: 1.3rem 0 2rem;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    align-items: center;
+    margin: 2rem 0;
+  }
+  .loading,
+  .empty {
+    text-align: center;
+    padding: 4rem 1rem;
+  }
+  .empty > .icon {
+    height: 40px;
+    width: 40px;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+  }
+  .empty h2 {
+    margin-bottom: 1rem;
+  }
+  .empty p {
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+  }
+  .empty .button {
+    margin-top: 1rem;
+  }
+  .notice {
+    background: #f6efd9;
+    border: 1px solid #e6d3a3;
+    padding: 1.1rem 1.3rem;
+    margin: 1.2rem 0;
+    border-radius: 6px;
+    font-size: 0.875rem;
+  }
+  .notice .actions {
+    margin-top: 1rem;
+  }
+  .notice.error {
+    color: #782733;
+    background: #fff1f2;
+    border-color: #e9c0c7;
+  }
+  .notice .text-link {
+    margin-inline-end: 1rem;
+  }
+  .notice small {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+  .preview-bar {
+    padding: 0.7rem 1.5rem;
+    background: #f6efd9;
+    color: #755b21;
+    text-align: center;
+    font-size: 0.875rem;
+  }
+  .preview-bar button {
+    font-weight: 600;
+    text-decoration: underline;
+    margin-inline-start: 1rem;
+  }
+  .breadcrumb {
+    display: block;
+    font-size: 0.875rem;
+    color: #a1afc6;
+    margin-bottom: 2rem;
+  }
+  .product-layout {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 5rem;
+    align-items: start;
+  }
+  .product-gallery {
+    overflow: hidden;
+    border-radius: 260px 260px 4px 4px;
+    border: 1px solid #d3d7df;
+    border-bottom: 3px solid var(--silver);
+    background: #fdfdfd;
+    aspect-ratio: 4 / 4.8;
+  }
+  .product-gallery img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    padding: 0.75rem;
+    mix-blend-mode: multiply;
+  }
+  .product-gallery.notes-gallery {
+    aspect-ratio: 1;
+    border-radius: 12px;
+  }
+  .thumbnails {
+    display: flex;
+    gap: 0.8rem;
+    margin-top: 1rem;
+  }
+  .thumbnails button {
+    border: 1px solid var(--line);
+    padding: 0.2rem;
+  }
+  .thumbnails img {
+    width: 70px;
+    height: 70px;
+    object-fit: contain;
+  }
+  .product-info {
+    padding-top: 1.75rem;
+  }
+  .product-info h1 {
+    margin: 0.8rem 0;
+    font-size: clamp(2.5rem, 3.8vw, 3.5rem);
+    font-weight: 400;
+  }
+  .inspired {
+    color: var(--muted);
+  }
+  .product-price {
+    color: var(--gold-light);
+    font-size: 1.7rem;
+    margin: 1.25rem 0;
+  }
+  .product-description {
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.9;
+    margin-bottom: 2rem;
+  }
+  .field-title {
+    font-family: inherit;
+    font-size: 0.95rem;
+    margin-bottom: 1rem;
+  }
+  .variant-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+  .variant-options button {
+    border: 1px solid var(--line);
+    border-color: #3a4e70;
+    background: #15294a30;
+    color: #d2dbe9;
+    padding: 1rem 0.75rem;
+    border-radius: 3px;
+  }
+  .variant-options button.selected {
+    background: var(--silver);
+    border-color: var(--silver);
+    color: var(--ink);
+  }
+  .variant-options b {
+    display: block;
+    font-weight: 500;
+    font-size: 0.9375rem;
+  }
+  .variant-options span {
+    display: block;
+    color: var(--muted);
+    margin-top: 0.3rem;
+    font-size: 0.8125rem;
+  }
+  .stock-note {
+    margin: 1.2rem 0;
+    color: #a8cfb9;
+    font-size: 0.875rem;
+  }
+  .out-of-stock {
+    color: var(--danger);
+    font-size: 0.85rem;
+  }
+  .quantity {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #c9d0db;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .quantity button {
+    font-size: 1.1rem;
+    min-height: 44px;
+    min-width: 40px;
+  }
+  .quantity output {
+    min-width: 35px;
+    text-align: center;
+    font-size: 0.9rem;
+  }
+  .buy-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .buy-row > .button {
+    flex: 1;
+  }
+  .notes {
+    padding: 2rem 0 1rem;
+  }
+  .scent-filter {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.8rem 1rem;
+    margin: 0.5rem 0 1rem;
+    border: 1px solid #c8a24d66;
+    border-radius: 8px;
+  }
+  .scent-filter select {
+    justify-self: end;
+    width: 100%;
+    max-width: 360px;
+    min-width: 0;
+    font: inherit;
+    font-weight: 400;
+    color: var(--ink);
+    background-color: var(--paper);
+    border-color: var(--line);
+    border-radius: 30px;
+  }
+  .notes h2 {
+    font-family: inherit;
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .notes > span {
+    align-items: center;
+    display: flex;
+    background: transparent;
+    border-radius: 0;
+    padding: 0.7rem 0;
+    margin-inline-end: 0;
+    gap: 0.9rem;
+    color: #c7d2e4;
+    font-size: 0.9375rem;
+  }
+  .notes .icon {
+    color: var(--gold);
+    width: 14px;
+    height: 14px;
+  }
+  .reference-notes {
+    border-top: 1px solid var(--line);
+    margin-top: 1.75rem;
+    padding-top: 1.5rem;
+  }
+  .reference-notes h2 {
+    margin-bottom: 0.5rem;
+  }
+  .notes-caption {
+    color: var(--muted);
+    font-size: 0.8125rem;
+    line-height: 1.7;
+    margin: 0 0 1rem;
+  }
+  .notes-caption span {
+    display: block;
+  }
+  .note-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .note-chips li {
+    border: 1px solid #b4924f66;
+    border-radius: 6px;
+    padding: 0.6rem 0.9rem;
+    color: var(--gold-light);
+    font-size: 0.875rem;
+  }
+  body:has(.shop-section) {
+    background: var(--pearl);
+  }
+  .shop-heading h1 {
+    font-size: clamp(2.5rem, 4vw, 3.5rem);
+    margin-bottom: 0.5rem;
+  }
+  .empty {
+    padding: 5rem 1rem;
+  }
+  body:has(.product-section) {
+    background: var(--ink);
+  }
+  .product-section {
+    color: var(--paper);
+    --muted: #a1afc6;
+    --line: #2d3f5b;
+    max-width: 1240px;
+    padding: 2.5rem 2.5rem 5rem;
+  }
+  .product-info .eyebrow {
+    color: var(--gold-light);
+    font-size: 0.8125rem;
+  }
+  .variant-options button.selected span {
+    color: #4f5a6e;
+  }
+  .product-section .out-of-stock {
+    color: #edb3b8;
+  }
+  .product-section .quantity {
+    border-color: #3a4e70;
+  }
+  .product-section details {
+    font-size: 0.9375rem;
+  }
+}

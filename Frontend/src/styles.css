@@ -1,0 +1,11 @@
+@layer reset, base, components, responsive;
+
+@import './styles/reset.css';
+@import './styles/base.css';
+@import './styles/components.css';
+@import './styles/storefront.css';
+@import './styles/catalog.css';
+@import './styles/forms-and-orders.css';
+@import './styles/admin.css';
+@import './styles/responsive.css';
+@import './styles/motion.css';

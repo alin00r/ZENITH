@@ -1,0 +1,69 @@
+<div class="section-heading">
+  <div>
+    <h1>{{ ui.t('العروض والشريط', 'Offers banner') }}</h1>
+    <p class="muted">
+      {{
+        ui.t(
+          'اكتبي رسالة الشريط بالعربي والإنجليزي، أو أوقفي ظهوره مؤقتًا',
+          'Edit the banner in Arabic and English, or hide it temporarily'
+        )
+      }}
+    </p>
+  </div>
+</div>
+@if (error()) {
+  <div class="notice error" role="alert">
+    {{ error() }}
+    @if (!loaded()) {
+      <button class="text-link" type="button" (click)="load()">
+        {{ ui.t('حاول تاني', 'Try again') }}
+      </button>
+    }
+  </div>
+}
+@if (loading()) {
+  <p role="status">{{ ui.t('جاري تحميل إعدادات العروض', 'Loading offer settings') }}</p>
+} @else if (loaded()) {
+  <form class="panel promotion-editor" #form="ngForm" (ngSubmit)="save()">
+    <fieldset [disabled]="busy()">
+      <label class="promotion-toggle">
+        <input type="checkbox" name="enabled" [(ngModel)]="draft.enabled" />
+        <span>{{
+          ui.t('إظهار شريط العروض أعلى المتجر', 'Show the offers banner on the storefront')
+        }}</span>
+      </label>
+      <label>
+        {{ ui.t('نص الشريط بالعربي', 'Arabic banner text') }}
+        <textarea
+          name="announcement_ar"
+          [(ngModel)]="draft.announcement_ar"
+          required
+          minlength="1"
+          maxlength="1200"
+          rows="5"
+          dir="rtl"
+        ></textarea>
+      </label>
+      <label>
+        {{ ui.t('نص الشريط بالإنجليزي', 'English banner text') }}
+        <textarea
+          name="announcement_en"
+          [(ngModel)]="draft.announcement_en"
+          required
+          minlength="1"
+          maxlength="1200"
+          rows="5"
+          dir="ltr"
+        ></textarea>
+      </label>
+      <div class="promotion-preview" [attr.dir]="ui.lang() === 'ar' ? 'rtl' : 'ltr'">
+        {{ ui.t(draft.announcement_ar, draft.announcement_en) }}
+      </div>
+      <div class="actions">
+        <button class="button gold" [disabled]="!form.valid || busy()">
+          {{ busy() ? ui.t('جاري الحفظ', 'Saving') : ui.t('حفظ العروض', 'Save offers') }}
+        </button>
+      </div>
+    </fieldset>
+  </form>
+}
