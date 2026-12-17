@@ -22,7 +22,9 @@ tmp/
 .runtime/
 test-storage/
 storage/
-uploads/
+# Root-anchored so source folders such as Backend/src/uploads stay tracked.
+/uploads/
+/Backend/uploads/
 .sites-runtime/
 .image-originals/
 playwright-report/
