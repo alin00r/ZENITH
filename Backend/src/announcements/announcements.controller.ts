@@ -1,6 +1,6 @@
-import { Body, Controller, Get, Put } from '@nestjs/common';
+import { Body, Controller, Get, Header, Put } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { Public } from '../auth/security';
+import { PUBLIC_CACHE, Public } from '../auth/security';
 import { AnnouncementDto } from './announcements.dto';
 import { AnnouncementsService } from './announcements.service';
 
@@ -10,6 +10,7 @@ export class AnnouncementsController {
   constructor(private readonly announcements: AnnouncementsService) {}
 
   @Public()
+  @Header('Cache-Control', PUBLIC_CACHE)
   @Get('announcement')
   get() {
     return this.announcements.get();

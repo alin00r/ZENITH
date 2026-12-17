@@ -25,21 +25,43 @@ export class ProductsService {
     if (dto.max_price) variantConditions.push(`v.price<=${bind(dto.max_price)}`);
     if (variantConditions.length > 2) conditions.push(`EXISTS(SELECT 1 FROM variants v WHERE ${variantConditions.join(' AND ')})`);
     const from = `FROM products p LEFT JOIN LATERAL (SELECT min(price) from_price,coalesce(min(price) FILTER (WHERE format='FULL_BOTTLE'),min(price)) card_price FROM variants WHERE product_id=p.id AND active) price ON true WHERE ${conditions.join(' AND ')}`;
-    const count = await this.db.query(`SELECT count(*)::int total ${from}`, args) as { total: number }[];
+    const countArgs = [...args];
     const sort = { newest: 'p.created_at DESC', price_asc: 'price.card_price ASC NULLS LAST', price_desc: 'price.card_price DESC NULLS LAST' }[dto.sort] ?? 'p.created_at DESC';
-    const rows = await this.db.query(`SELECT p.*,price.from_price ${from} ORDER BY ${sort},p.id LIMIT ${bind(dto.limit)} OFFSET ${bind((dto.page - 1) * dto.limit)}`, args) as { id: string }[];
-    return { items: await Promise.all(rows.map(r => this.details(r.id, admin, true))), total: count[0].total, page: dto.page, limit: dto.limit };
+    const pageSql = `SELECT p.* ${from} ORDER BY ${sort},p.id LIMIT ${bind(dto.limit)} OFFSET ${bind((dto.page - 1) * dto.limit)}`;
+    const [count, rows] = await Promise.all([
+      this.db.query(`SELECT count(*)::int total ${from}`, countArgs) as Promise<{ total: number }[]>,
+      this.db.query(pageSql, args) as Promise<Record<string, unknown>[]>,
+    ]);
+    return { items: await this.hydrate(rows, admin), total: count[0].total, page: dto.page, limit: dto.limit };
   }
 
   async details(value: string, admin = false, byId = false) {
     const rows = await this.db.query(`SELECT p.* FROM products p WHERE ${byId ? 'p.id' : 'p.slug'}=$1 ${admin ? '' : 'AND p.active AND EXISTS(SELECT 1 FROM variants v WHERE v.product_id=p.id AND v.active)'}`, [value]) as Record<string, unknown>[];
-    const product = rows[0];
-    if (!product) throw new NotFoundException('Product not found');
-    const id = product.id;
-    const variants = await this.db.query(`SELECT id,sku,volume_ml,format,price,active,physical_stock-reserved_stock AS available_stock${admin ? ',physical_stock,reserved_stock' : ''} FROM variants WHERE product_id=$1 ${admin ? '' : 'AND active'} ORDER BY format,volume_ml,id`, [id]) as { price: number }[];
-    const images = await this.db.query('SELECT id,upload_id,display_order FROM product_images WHERE product_id=$1 ORDER BY display_order,id', [id]);
-    const notes = await this.db.query('SELECT id,name_en,name_ar,upload_id,display_order FROM scent_notes WHERE product_id=$1 ORDER BY display_order,id', [id]);
-    return { ...product, from_price: variants.length ? Math.min(...variants.map(v => v.price)) : null, variants, images, scent_notes: notes };
+    if (!rows[0]) throw new NotFoundException('Product not found');
+    const [product] = await this.hydrate(rows, admin);
+    return product;
+  }
+
+  /** Loads variants, images and notes for many products in three parallel queries instead of three per product. */
+  private async hydrate(products: Record<string, unknown>[], admin: boolean) {
+    if (!products.length) return [];
+    const ids = products.map(p => p.id as string);
+    const [variants, images, notes] = await Promise.all([
+      this.db.query(`SELECT product_id,id,sku,volume_ml,format,price,active,physical_stock-reserved_stock AS available_stock${admin ? ',physical_stock,reserved_stock' : ''} FROM variants WHERE product_id=ANY($1::uuid[]) ${admin ? '' : 'AND active'} ORDER BY format,volume_ml,id`, [ids]),
+      this.db.query('SELECT product_id,id,upload_id,display_order FROM product_images WHERE product_id=ANY($1::uuid[]) ORDER BY display_order,id', [ids]),
+      this.db.query('SELECT product_id,id,name_en,name_ar,upload_id,display_order FROM scent_notes WHERE product_id=ANY($1::uuid[]) ORDER BY display_order,id', [ids]),
+    ]) as [{ product_id: string; price: number }[], { product_id: string }[], { product_id: string }[]];
+    const group = <T extends { product_id: string }>(rows: T[]) => {
+      const map = new Map<string, Omit<T, 'product_id'>[]>();
+      for (const { product_id, ...rest } of rows) { const list = map.get(product_id) ?? []; list.push(rest); map.set(product_id, list); }
+      return map;
+    };
+    const byVariant = group(variants), byImage = group(images), byNote = group(notes);
+    return products.map(product => {
+      const productVariants = (byVariant.get(product.id as string) ?? []) as { price: number }[];
+      return { ...product, from_price: productVariants.length ? Math.min(...productVariants.map(v => v.price)) : null,
+        variants: productVariants, images: byImage.get(product.id as string) ?? [], scent_notes: byNote.get(product.id as string) ?? [] };
+    });
   }
 
   async create(dto: ProductDto) {

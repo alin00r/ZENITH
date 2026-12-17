@@ -5,8 +5,25 @@
   "buildCommand": "npm run build && mkdir -p public && echo ZENITH API > public/index.txt",
   "outputDirectory": "public",
   "functions": {
-    "api/index.js": { "includeFiles": "dist/**", "maxDuration": 30, "memory": 1024 }
+    "api/index.js": {
+      "includeFiles": "dist/**",
+      "maxDuration": 30,
+      "memory": 1024
+    }
   },
-  "rewrites": [{ "source": "/(.*)", "destination": "/api/index.js" }],
-  "crons": [{ "path": "/api/internal/cron", "schedule": "0 3 * * *" }]
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/api/index.js"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/internal/cron",
+      "schedule": "0 3 * * *"
+    }
+  ],
+  "regions": [
+    "fra1"
+  ]
 }
