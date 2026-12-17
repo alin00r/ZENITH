@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "ng serve --host localhost --port 4200",
     "start": "npm run dev",
+    "prebuild": "node scripts/sitemap.mjs",
     "build": "ng build",
     "test": "node --experimental-strip-types --test tests/unit/*.test.mjs",
     "format": "prettier --write src tests *.json README.md",

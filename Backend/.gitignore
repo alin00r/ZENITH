@@ -6,7 +6,7 @@ coverage/
 .env
 .env.*
 !.env.example
-uploads/
+/uploads/
 storage/
 .test-data/
 .tmp/
@@ -15,3 +15,6 @@ test-storage/
 *.private.postman_environment.json
 .DS_Store
 Thumbs.db
+.vercel
+.env*
+!.env.example

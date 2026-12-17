@@ -5,6 +5,8 @@ import { Request } from 'express';
 import { hash } from '../common/crypto';
 
 export const Public = () => SetMetadata('public', true);
+/** Shared CDN caching for anonymous storefront reads: edge-cached 60 s, served stale up to 5 min while refreshing; never cached by browsers. */
+export const PUBLIC_CACHE = 'public, max-age=0, s-maxage=60, stale-while-revalidate=300';
 export const Rate = (name: string, limit: number, seconds = 60) => SetMetadata('rate', { name, limit, seconds });
 export interface AdminRequest extends Request { admin: { id: string; email: string }; sessionHash: string }
 
