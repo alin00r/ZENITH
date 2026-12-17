@@ -11,3 +11,5 @@ coverage/
 .angular/
 .sites-runtime/
 .image-originals/
+.vercel
+.env*
