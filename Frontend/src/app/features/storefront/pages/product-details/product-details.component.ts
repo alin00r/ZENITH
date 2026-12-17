@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UiService } from '@core/services/ui.service';
+import { SeoService } from '@core/services/seo.service';
 import { StoreService } from '../../data-access/store.service';
 import { IconComponent } from '@shared/components/icon/icon.component';
 import { productImage } from '@shared/utils/product-image';
@@ -18,6 +19,7 @@ export class ProductDetailsComponent {
   ui = inject(UiService);
   store = inject(StoreService);
   private route = inject(ActivatedRoute);
+  private seo = inject(SeoService);
   product = signal<Product | null>(null);
   selected = signal('');
   quantity = signal(1);
@@ -46,12 +48,14 @@ export class ProductDetailsComponent {
       const p = await this.store.product(slug);
       if (version === this.version) {
         this.product.set(p);
+        this.seo.product(p);
         this.selected.set(
           (p.variants.find((v) => v.format === 'FULL_BOTTLE') || p.variants[0])?.id || '',
         );
       }
     } catch (e) {
       this.error.set((e as Error).message);
+      if (version === this.version) this.seo.set({ title: 'Not found', noindex: true });
     } finally {
       if (version === this.version) this.loading.set(false);
     }

@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /bag
+Disallow: /checkout
+Disallow: /track
+Disallow: /api/
+Allow: /api/uploads/public/
+
+Sitemap: https://www.zenithperfume.com/sitemap.xml

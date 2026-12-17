@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { UiService } from '@core/services/ui.service';
+import { SeoService } from '@core/services/seo.service';
 
 @Component({
   selector: 'zenith-root',
@@ -9,4 +10,7 @@ import { UiService } from '@core/services/ui.service';
 })
 export class AppComponent {
   ui = inject(UiService);
+  constructor() {
+    inject(SeoService).init();
+  }
 }
