@@ -157,7 +157,7 @@
   .breadcrumb {
     display: block;
     font-size: 0.875rem;
-    color: #a1afc6;
+    color: var(--muted);
     margin-bottom: 2rem;
   }
   .product-layout {
@@ -213,7 +213,7 @@
     color: var(--muted);
   }
   .product-price {
-    color: var(--gold-light);
+    color: #94702b;
     font-size: 1.7rem;
     margin: 1.25rem 0;
   }
@@ -235,9 +235,9 @@
   }
   .variant-options button {
     border: 1px solid var(--line);
-    border-color: #3a4e70;
-    background: #15294a30;
-    color: #d2dbe9;
+    border-color: var(--line);
+    background: #fff;
+    color: var(--ink);
     padding: 1rem 0.75rem;
     border-radius: 3px;
   }
@@ -259,7 +259,7 @@
   }
   .stock-note {
     margin: 1.2rem 0;
-    color: #a8cfb9;
+    color: #36734f;
     font-size: 0.875rem;
   }
   .out-of-stock {
@@ -366,7 +366,7 @@
     border: 1px solid #b4924f66;
     border-radius: 6px;
     padding: 0.6rem 0.9rem;
-    color: var(--gold-light);
+    color: #94702b;
     font-size: 0.875rem;
   }
   body:has(.shop-section) {
@@ -380,27 +380,25 @@
     padding: 5rem 1rem;
   }
   body:has(.product-section) {
-    background: var(--ink);
+    background: #faf8f3;
   }
   .product-section {
-    color: var(--paper);
-    --muted: #a1afc6;
-    --line: #2d3f5b;
+    color: var(--ink);
     max-width: 1240px;
     padding: 2.5rem 2.5rem 5rem;
   }
   .product-info .eyebrow {
-    color: var(--gold-light);
+    color: #94702b;
     font-size: 0.8125rem;
   }
   .variant-options button.selected span {
     color: #4f5a6e;
   }
   .product-section .out-of-stock {
-    color: #edb3b8;
+    color: var(--danger);
   }
   .product-section .quantity {
-    border-color: #3a4e70;
+    border-color: var(--line);
   }
   .product-section details {
     font-size: 0.9375rem;

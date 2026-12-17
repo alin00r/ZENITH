@@ -32,7 +32,7 @@
       }}</a>
     </div>
   } @else {
-    <form class="checkout-layout" #form="ngForm" (ngSubmit)="place()">
+    <form novalidate class="checkout-layout" #form="ngForm" (ngSubmit)="place()">
       <div>
         <fieldset [disabled]="busy() || uncertain() || loading()">
           <legend>
@@ -43,25 +43,50 @@
               >{{ ui.t('الاسم بالكامل', 'Full name')
               }}<input
                 name="customer_name"
+                (blur)="touched.add('customer_name')"
+                [attr.aria-invalid]="fieldError('customer_name') ? true : null"
+                [attr.aria-describedby]="fieldError('customer_name') ? 'customer_name-error' : null"
                 [(ngModel)]="details.customer_name"
                 autocomplete="name"
                 required
                 minlength="2"
-                maxlength="150" /></label
+                maxlength="150"
+              />
+              @if (fieldError('customer_name')) {
+                <small class="field-error" id="customer_name-error">{{
+                  fieldError('customer_name')
+                }}</small>
+              }</label
             ><label
               >{{ ui.t('رقم الموبايل', 'Mobile number')
               }}<input
                 name="phone"
+                (blur)="touched.add('phone')"
+                [attr.aria-invalid]="fieldError('phone') ? true : null"
+                [attr.aria-describedby]="fieldError('phone') ? 'phone-error' : null"
                 [(ngModel)]="details.phone"
                 type="tel"
                 autocomplete="tel"
                 dir="ltr"
                 placeholder="010 0000 0000"
                 required
-                maxlength="30" /></label
+                maxlength="30"
+              />
+              @if (fieldError('phone')) {
+                <small class="field-error" id="phone-error">{{ fieldError('phone') }}</small>
+              }</label
             ><label class="span-2"
               >{{ ui.t('المحافظة', 'Governorate')
-              }}<select name="governorate" [(ngModel)]="details.governorate_code" required>
+              }}<select
+                name="governorate"
+                (blur)="touched.add('governorate_code')"
+                [attr.aria-invalid]="fieldError('governorate_code') ? true : null"
+                [attr.aria-describedby]="
+                  fieldError('governorate_code') ? 'governorate_code-error' : null
+                "
+                [(ngModel)]="details.governorate_code"
+                required
+              >
                 <option value="" disabled>
                   {{ ui.t('اختار محافظتك', 'Select your governorate') }}
                 </option>
@@ -70,22 +95,36 @@
                     {{ ui.name(rate) }}
                   </option>
                 }
-              </select></label
+              </select>
+              @if (fieldError('governorate_code')) {
+                <small class="field-error" id="governorate_code-error">{{
+                  fieldError('governorate_code')
+                }}</small>
+              }</label
             ><label class="span-2"
               >{{ ui.t('المدينة أو المنطقة', 'City or area') }}
               <input
                 name="city"
+                (blur)="touched.add('city')"
+                [attr.aria-invalid]="fieldError('city') ? true : null"
+                [attr.aria-describedby]="fieldError('city') ? 'city-error' : null"
                 [(ngModel)]="details.city"
                 autocomplete="address-level2"
                 required
                 minlength="2"
                 maxlength="100"
                 [placeholder]="ui.t('اكتب اسم مدينتك أو منطقتك', 'Enter your city or area')"
-              /> </label
+              />
+              @if (fieldError('city')) {
+                <small class="field-error" id="city-error">{{ fieldError('city') }}</small>
+              }</label
             ><label class="span-2"
               >{{ ui.t('العنوان بالتفصيل', 'Full address')
               }}<textarea
                 name="address"
+                (blur)="touched.add('address')"
+                [attr.aria-invalid]="fieldError('address') ? true : null"
+                [attr.aria-describedby]="fieldError('address') ? 'address-error' : null"
                 [(ngModel)]="details.address"
                 autocomplete="street-address"
                 required
@@ -98,15 +137,24 @@
                     'Street, building, floor, apartment, nearby landmark'
                   )
                 "
-              ></textarea></label
+              ></textarea>
+              @if (fieldError('address')) {
+                <small class="field-error" id="address-error">{{ fieldError('address') }}</small>
+              }</label
             ><label class="span-2"
               >{{ ui.t('ملاحظات التوصيل (اختياري)', 'Delivery notes (optional)')
               }}<textarea
                 name="notes"
+                (blur)="touched.add('notes')"
+                [attr.aria-invalid]="fieldError('notes') ? true : null"
+                [attr.aria-describedby]="fieldError('notes') ? 'notes-error' : null"
                 [(ngModel)]="details.notes"
                 rows="2"
                 maxlength="1000"
               ></textarea>
+              @if (fieldError('notes')) {
+                <small class="field-error" id="notes-error">{{ fieldError('notes') }}</small>
+              }
             </label>
           </div>
         </fieldset>
@@ -174,13 +222,10 @@
             ui.money(store.subtotal() + shippingFee())
           }}</b>
         </div>
-        <button
-          class="button gold full"
-          type="submit"
-          [disabled]="
-            busy() || loading() || store.preview() || (!uncertain() && (!form.valid || !eligible()))
-          "
-        >
+        @if (error()) {
+          <div class="notice error" role="alert">{{ error() }}</div>
+        }
+        <button class="button gold full" type="submit" [disabled]="busy() || loading()">
           {{
             busy()
               ? ui.t('جاري تأكيد الطلب', 'Placing your order')

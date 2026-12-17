@@ -8,7 +8,13 @@ import { BrandComponent } from '@shared/components/brand/brand.component';
 import { IconComponent } from '@shared/components/icon/icon.component';
 
 @Component({
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, BrandComponent, IconComponent],
+  imports: [
+    RouterLink,
+    RouterLinkActive,
+    RouterOutlet,
+    BrandComponent,
+    IconComponent,
+  ],
   templateUrl: './storefront-layout.component.html',
 })
 export class StorefrontLayoutComponent {
