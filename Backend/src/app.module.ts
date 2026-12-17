@@ -6,6 +6,7 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { AccessGuard } from './auth/security';
 import { ApiErrorFilter } from './common/api';
 import { CleanupService } from './cleanup.service';
+import { CronController } from './cron.controller';
 import { validateEnvironment } from './config/environment';
 import { databaseOptions } from './database/database-options';
 import { AuthModule } from './auth/auth.module';
@@ -48,6 +49,7 @@ import { AnnouncementsModule } from './announcements/announcements.module';
     ReviewsModule,
     AnnouncementsModule,
   ],
+  controllers: [CronController],
   providers: [CleanupService, { provide: APP_GUARD, useClass: AccessGuard }, { provide: APP_FILTER, useClass: ApiErrorFilter }],
 })
 export class AppModule {}

@@ -1,15 +1,15 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query, Req } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Header, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query, Req } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { AdminRequest, Public } from '../auth/security';
+import { AdminRequest, PUBLIC_CACHE, Public } from '../auth/security';
 import { CatalogDto, EditProductDto, EditVariantDto, ImageDto, NoteDto, ProductDto, StockDto, VariantDto } from './products.dto';
 import { ProductsService } from './products.service';
 
 @ApiTags('Catalog') @Public() @Controller('products')
 export class CatalogController {
   constructor(private readonly products: ProductsService) {}
-  @Get() list(@Query() dto: CatalogDto) { return this.products.list(dto); }
-  @Get('featured') featured(@Query() dto: CatalogDto) { return this.products.list({ ...dto, featured: true }); }
-  @Get(':slug') details(@Param('slug') slug: string) { return this.products.details(slug); }
+  @Header('Cache-Control', PUBLIC_CACHE) @Get() list(@Query() dto: CatalogDto) { return this.products.list(dto); }
+  @Header('Cache-Control', PUBLIC_CACHE) @Get('featured') featured(@Query() dto: CatalogDto) { return this.products.list({ ...dto, featured: true }); }
+  @Header('Cache-Control', PUBLIC_CACHE) @Get(':slug') details(@Param('slug') slug: string) { return this.products.details(slug); }
 }
 @ApiTags('Admin catalog') @ApiBearerAuth() @Controller('admin')
 export class ProductsController {
