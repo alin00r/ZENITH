@@ -12,20 +12,8 @@
     <div class="product-layout">
       <div>
         <div class="product-gallery" [class.notes-gallery]="p.slug === 'black-extreme'">
-          <img [src]="photo() || image(p)" [alt]="ui.name(p)" width="900" height="900" />
+          <img [src]="image(p)" [alt]="ui.name(p)" width="900" height="900" />
         </div>
-        @if (p.images.length > 1) {
-          <div class="thumbnails">
-            @for (img of p.images; track img.id) {
-              <button
-                (click)="photo.set('/api/uploads/public/' + img.upload_id)"
-                [attr.aria-label]="ui.t('عرض صورة المنتج', 'Show product image')"
-              >
-                <img [src]="'/api/uploads/public/' + img.upload_id" alt="" width="72" height="72" />
-              </button>
-            }
-          </div>
-        }
       </div>
       <div class="product-info">
         <span class="eyebrow"

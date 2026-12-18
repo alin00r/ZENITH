@@ -649,7 +649,7 @@
       bottom: 0;
       z-index: 5;
       padding: 1rem 0;
-      background: var(--ink);
+      background: #faf8f3;
     }
     .buy-row > .button {
       flex-basis: auto;

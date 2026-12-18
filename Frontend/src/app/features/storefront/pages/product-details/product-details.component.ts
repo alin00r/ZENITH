@@ -23,7 +23,6 @@ export class ProductDetailsComponent {
   product = signal<Product | null>(null);
   selected = signal('');
   quantity = signal(1);
-  photo = signal('');
   loading = signal(false);
   error = signal('');
   Math = Math;
@@ -42,7 +41,6 @@ export class ProductDetailsComponent {
     this.loading.set(true);
     this.error.set('');
     this.product.set(null);
-    this.photo.set('');
     this.quantity.set(1);
     try {
       const p = await this.store.product(slug);

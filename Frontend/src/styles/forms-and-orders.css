@@ -430,3 +430,15 @@
     backdrop-filter: blur(5px);
   }
 }
+@layer components {
+  .checkout-section .field-error {
+    display: block;
+    color: var(--danger);
+    font-size: 0.8125rem;
+    margin-top: 0.4rem;
+    line-height: 1.6;
+  }
+  .checkout-section [aria-invalid='true'] {
+    border-color: var(--danger);
+  }
+}

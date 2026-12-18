@@ -5,6 +5,7 @@ import { toPiastres } from '../../src/app/shared/utils/money.ts';
 import { cleanCart, cartLines } from '../../src/app/features/storefront/utils/cart.ts';
 import {
   validateCheckout,
+  checkoutFieldErrors,
   randomSecret,
   checkoutStillUncertain,
 } from '../../src/app/features/storefront/utils/checkout.ts';
@@ -65,6 +66,26 @@ test('checkout accepts actual UUIDs and governorate codes, rejects names and exc
   assert.equal(validateCheckout({ ...body, items: [{ variant_id: id, quantity: 101 }] }), 'items');
   assert.equal(validateCheckout({ ...body, payment_method: 'CARD' }), 'payment');
 });
+test('checkout identifies each invalid field and accepts formatted Egyptian mobile numbers', () => {
+  const details = {
+    customer_name: 'Eman',
+    phone: '01012345678',
+    governorate_code: 'CAI',
+    city: 'Cairo',
+    address: '10 Example Street',
+    notes: '',
+    payment_method: 'CASH_ON_DELIVERY',
+  };
+  assert.ok(Object.values(checkoutFieldErrors(details)).every((value) => !value));
+  for (const phone of ['5555555', '0101234567', '01312345678', '010123456789'])
+    assert.equal(checkoutFieldErrors({ ...details, phone }).phone, true);
+  for (const phone of ['+20 101 234 5678', '00201012345678', '010-1234-5678'])
+    assert.equal(checkoutFieldErrors({ ...details, phone }).phone, false);
+  for (const field of ['customer_name', 'city', 'address', 'governorate_code', 'payment_method'])
+    assert.equal(checkoutFieldErrors({ ...details, [field]: ' ' })[field], true);
+  assert.equal(checkoutFieldErrors({ ...details, notes: 'a'.repeat(1001) }).notes, true);
+});
+
 test('checkout secrets are independent 32-byte lowercase hex values', () => {
   const key = randomSecret(),
     secret = randomSecret();
