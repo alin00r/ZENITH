@@ -70,6 +70,7 @@ Both apps deploy on **Vercel** from this GitHub repo:
 - Each Vercel project's **Root Directory** must point at its folder (`Frontend` for `zenith-web`, `Backend` for `zenith-api`). With the repo root, builds fail with `ng: command not found`.
 - Build settings live in each folder's `vercel.json`. Backend secrets are set as Vercel environment variables, never committed.
 - `/api` routing is host-based in `Frontend/vercel.json`: Eman's Vercel storefront (`zenith-ten-teal.vercel.app` and its previews) calls `zenith-api-theta`; every other host, including zenithperfume.com, calls `zenith-api-one`.
+- New orders are emailed via Gmail SMTP when `SMTP_USER` and `SMTP_PASS` (a Gmail app password) are set on `zenith-api`; recipients are edited in the dashboard's "Order emails" tab.
 - Manual deploy from a folder: `vercel deploy --prod`.
 
 ## SEO
