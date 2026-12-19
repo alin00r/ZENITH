@@ -33,6 +33,9 @@ export const environmentSchema = databaseEnvironmentSchema.keys({
   IMAGEKIT_PUBLIC_KEY: Joi.string().trim().empty('').pattern(/^public_/).optional(),
   IMAGEKIT_PRIVATE_KEY: Joi.string().trim().empty('').pattern(/^private_/).when('MEDIA_STORAGE',{ is: 'imagekit',then: Joi.required(),otherwise: Joi.optional() }),
   IMAGEKIT_URL_ENDPOINT: Joi.string().trim().empty('').pattern(/^https:\/\/ik\.imagekit\.io\/[A-Za-z0-9_-]+\/?$/).when('MEDIA_STORAGE',{ is: 'imagekit',then: Joi.required(),otherwise: Joi.optional() }),
+  // Gmail account and app password used to email new orders; both unset disables order emails.
+  SMTP_USER: Joi.string().trim().empty('').email({ tlds: { allow: false } }).optional(),
+  SMTP_PASS: Joi.string().empty('').when('SMTP_USER', { is: Joi.exist(), then: Joi.required(), otherwise: Joi.optional() }),
   UPLOAD_MAX_BYTES: Joi.number().integer().min(1024).max(20000000).default(5000000),
   UPLOAD_MAX_DIMENSION: Joi.number().integer().min(100).max(10000).default(6000),
   UPLOAD_MAX_PIXELS: Joi.number().integer().min(10000).max(40000000).default(20000000),

@@ -55,6 +55,7 @@ test('real PostgreSQL store integration and HTTP smoke flows', { timeout: 180000
       ENABLED_PAYMENT_METHODS: 'CASH_ON_DELIVERY,VODAFONE_CASH,INSTAPAY',
       VODAFONE_RECIPIENT: '01000000000', VODAFONE_NAME: 'TEST ONLY recipient',
       INSTAPAY_RECIPIENT: 'test-only@instapay', INSTAPAY_NAME: 'TEST ONLY recipient',
+      SMTP_USER: 'orders@example.test', SMTP_PASS: 'test only app password',
     });
     db = require('../../dist/database/data-source').default;
     await db.initialize();
@@ -86,6 +87,12 @@ test('real PostgreSQL store integration and HTTP smoke flows', { timeout: 180000
     const { OrdersService } = require('../../dist/orders/orders.service');
     const { UploadsService } = require('../../dist/uploads/uploads.service');
     const orderService = app.get(OrdersService);
+    // Capture order emails in memory; the integration run never contacts a real SMTP server.
+    const { NotificationsService } = require('../../dist/notifications/notifications.service');
+    const notifications = app.get(NotificationsService);
+    const sentMail = [];
+    let mailFails = false;
+    notifications.setTransport({ sendMail: async message => { if (mailFails) throw new Error('SMTP down'); sentMail.push(message); } });
 
     await t.test('admin login, authorization, expiry, logout, health and OpenAPI', async () => {
       expectStatus(await api('/admin/orders'), 401);
@@ -300,6 +307,55 @@ test('real PostgreSQL store integration and HTTP smoke flows', { timeout: 180000
       assert.equal(Object.hasOwn(orderService.normalize(legacy),'city'),false);
       expectStatus(await post(`/admin/variants/${bottle.id}/stock`, { delta: -30, reason: 'Cannot invalidate reservations' }, { admin: true }), 409);
       await db.query('DELETE FROM rate_limits');
+    });
+    await t.test('order email recipients are admin-editable and each new order is emailed once', async () => {
+      expectStatus(await api('/admin/notifications'), 401);
+      expectStatus(await api('/admin/notifications/test', { method: 'POST' }), 401);
+      const initial = expectStatus(await api('/admin/notifications', { admin: true }), 200);
+      assert.deepEqual(initial.recipients, ['info.zenith.perfume@gmail.com']);
+      assert.equal(initial.enabled, true);
+      assert.equal(initial.configured, true);
+      assert.equal(initial.sender, 'orders@example.test');
+      expectStatus(await api('/admin/notifications', { method: 'PUT', admin: true, body: { recipients: ['not-an-email'], enabled: true } }), 400);
+      expectStatus(await api('/admin/notifications', { method: 'PUT', admin: true, body: { recipients: Array.from({ length: 11 }, (_, i) => `o${i}@example.test`), enabled: true } }), 400);
+      const saved = expectStatus(await api('/admin/notifications', { method: 'PUT', admin: true, body: { recipients: ['Owner@Example.test', 'owner@example.test', 'ops@example.test'], enabled: true } }), 200);
+      assert.deepEqual(saved.recipients, ['owner@example.test', 'ops@example.test']);
+
+      sentMail.length = 0;
+      assert.deepEqual(expectStatus(await api('/admin/notifications/test', { method: 'POST', admin: true }), 200).sent_to, ['owner@example.test', 'ops@example.test']);
+      assert.equal(sentMail.length, 1);
+      assert.equal(sentMail[0].from, 'ZENITH Orders <orders@example.test>');
+
+      const [, emailVariant] = await createProduct('email-musk', 15000, 3000);
+      sentMail.length = 0;
+      const key = secret(), replay = secret();
+      const body = { ...payload(emailVariant.id), customer_name: 'Mail <b>Guest</b>\r\nBcc: x@example.test', notes: 'Ring twice' };
+      const order = expectStatus(await checkout(body, key, replay), 201);
+      expectStatus(await checkout(body, key, replay), 201);
+      assert.equal(sentMail.length, 1, 'idempotent replay must not email again');
+      const mail = sentMail[0];
+      assert.deepEqual(mail.to, ['owner@example.test', 'ops@example.test']);
+      const total = `EGP ${(order.total / 100).toFixed(2)}`;
+      assert.ok(mail.subject.startsWith(`New order ${order.reference} · ${total} · `), mail.subject);
+      assert.doesNotMatch(mail.subject, /[\r\n]/);
+      assert.match(mail.html, /Mail &lt;b&gt;Guest&lt;\/b&gt;/);
+      assert.doesNotMatch(mail.html, /<b>Guest<\/b>/);
+      assert.ok(mail.text.includes('1 × ميدنايت بلو / Midnight Blue · 55 ml full_bottle = EGP 150.00'), mail.text);
+      assert.match(mail.text, /Notes: Ring twice/);
+      assert.ok(mail.text.includes(`Total: ${total}`), mail.text);
+      assert.match(mail.text, /http:\/\/localhost:4200\/admin/);
+
+      mailFails = true;
+      expectStatus(await checkout(payload(emailVariant.id)), 201);
+      mailFails = false;
+
+      expectStatus(await api('/admin/notifications', { method: 'PUT', admin: true, body: { recipients: ['owner@example.test'], enabled: false } }), 200);
+      sentMail.length = 0;
+      expectStatus(await checkout(payload(emailVariant.id)), 201);
+      assert.equal(sentMail.length, 0);
+      expectStatus(await api('/admin/notifications', { method: 'PUT', admin: true, body: { recipients: [], enabled: true } }), 200);
+      expectStatus(await api('/admin/notifications/test', { method: 'POST', admin: true }), 400);
+      expectStatus(await api('/admin/notifications', { method: 'PUT', admin: true, body: { recipients: ['info.zenith.perfume@gmail.com'], enabled: true } }), 200);
     });
     await t.test('COD transitions, consume exactly once, full collection and remittance', async () => {
       expectStatus(await status(cod.id, 'SHIPPED'), 409);

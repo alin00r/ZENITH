@@ -5,13 +5,14 @@ import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { guestToken, hash, token } from '../common/crypto';
 import { CheckoutDto, OrderListDto, PhoneOrdersDto, TrackOrderDto, TransitionDto, methods } from './orders.dto';
 import { ItemRow, OrderRow, orderColumns } from './order.types';
+import { NotificationsService } from '../notifications/notifications.service';
 import { CheckoutResponseDto, GuestOrderResponseDto, OrderItemResponseDto, ReceiptResponseDto } from './order-response.dto';
 
 interface VariantRow { id: string; product_id: string; sku: string; volume_ml: number; format: string; price: number; physical_stock: number; reserved_stock: number; active: boolean; name_en: string; name_ar: string }
 
 @Injectable()
 export class OrdersService {
-  constructor(readonly db: DataSource, private readonly config: ConfigService) {}
+  constructor(readonly db: DataSource, private readonly config: ConfigService, private readonly notifications: NotificationsService) {}
   paymentMethods() {
     return methods.filter(method => this.config.getOrThrow<string>('ENABLED_PAYMENT_METHODS').split(',').includes(method))
       .filter(method => method === 'CASH_ON_DELIVERY' || this.recipient(method) !== null);
@@ -34,7 +35,8 @@ export class OrdersService {
     if (!key || !/^[a-f0-9]{64}$/.test(key) || !replay || !/^[a-f0-9]{64}$/.test(replay)) throw new BadRequestException('Idempotency-Key and X-Checkout-Secret must each be 32 random bytes encoded as lowercase hex');
     const payload = this.normalize(dto);
     const payloadHash = hash(JSON.stringify(payload));
-    return this.db.transaction(async m => {
+    let created = false;
+    const result = await this.db.transaction(async m => {
       await m.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))', [hash(key)]);
       const existing = await m.query('SELECT * FROM checkout_keys WHERE key_hash=$1', [hash(key)]) as { payload_hash: string; replay_hash: string; nonce: string; order_id: string }[];
       if (existing[0]) {
@@ -83,8 +85,12 @@ export class OrdersService {
       }
       await m.query('INSERT INTO checkout_keys(key_hash,replay_hash,payload_hash,nonce,order_id) VALUES($1,$2,$3,$4,$5)', [hash(key), hash(replay), payloadHash, nonce, id]);
       await this.event(m, id, null, null, 'PENDING_CONFIRMATION', 'Guest checkout');
+      created = true;
       return { ...await this.details(m, id), guest_access_token: access };
     });
+    // Only after commit, and never for idempotent replays; notifyNewOrder swallows its own errors.
+    if (created) await this.notifications.notifyNewOrder(result);
+    return result;
   }
   async authorizeGuest(reference: string, access: string | undefined): Promise<string> {
     if (!access || !/^[a-f0-9]{64}$/.test(access)) throw new NotFoundException('Order not found');

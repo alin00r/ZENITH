@@ -1,0 +1,99 @@
+<div class="section-heading">
+  <div>
+    <h1>{{ ui.t('إيميلات الطلبات', 'Order emails') }}</h1>
+    <p class="muted">
+      {{
+        ui.t(
+          'كل طلب جديد يتبعت تلقائيًا على الإيميلات دي',
+          'Every new order is emailed automatically to these addresses'
+        )
+      }}
+    </p>
+  </div>
+</div>
+@if (error()) {
+  <div class="notice error" role="alert">
+    {{ error() }}
+    @if (!loaded()) {
+      <button class="text-link" type="button" (click)="load()">
+        {{ ui.t('حاول تاني', 'Try again') }}
+      </button>
+    }
+  </div>
+}
+@if (loading()) {
+  <p role="status">{{ ui.t('جاري تحميل إعدادات الإيميل', 'Loading email settings') }}</p>
+} @else if (loaded()) {
+  @if (!status().configured) {
+    <div class="notice" role="status">
+      {{
+        ui.t(
+          'إرسال الإيميلات مش متفعل على السيرفر. لازم تضيفي SMTP_USER و SMTP_PASS في إعدادات Vercel.',
+          'Email sending is not set up on the server yet. Add SMTP_USER and SMTP_PASS in the Vercel settings.'
+        )
+      }}
+    </div>
+  }
+  <form class="panel email-editor" #form="ngForm" (ngSubmit)="save()">
+    <fieldset [disabled]="busy()">
+      <label class="email-toggle">
+        <input type="checkbox" name="enabled" [(ngModel)]="enabled" />
+        <span>{{ ui.t('ابعت إيميل مع كل طلب جديد', 'Send an email for every new order') }}</span>
+      </label>
+      <div class="email-list">
+        <span class="email-list-label">{{ ui.t('يتبعت على', 'Send to') }}</span>
+        @for (recipient of recipients; track $index) {
+          <div class="email-row">
+            <input
+              type="email"
+              [name]="'recipient' + $index"
+              [(ngModel)]="recipient.email"
+              email
+              maxlength="254"
+              dir="ltr"
+              autocomplete="email"
+              placeholder="name@example.com"
+              [attr.aria-label]="ui.t('إيميل رقم ' + ($index + 1), 'Email ' + ($index + 1))"
+            />
+            <button
+              type="button"
+              class="text-link"
+              (click)="remove($index)"
+              [attr.aria-label]="ui.t('حذف الإيميل', 'Remove email')"
+            >
+              {{ ui.t('حذف', 'Remove') }}
+            </button>
+          </div>
+        }
+        @if (recipients.length < max) {
+          <button type="button" class="text-link add-email" (click)="add()">
+            + {{ ui.t('إضافة إيميل', 'Add email') }}
+          </button>
+        }
+      </div>
+      @if (status().sender) {
+        <p class="muted sender">
+          {{ ui.t('بيتبعت من', 'Sent from') }} <span dir="ltr">{{ status().sender }}</span>
+        </p>
+      }
+      <div class="actions">
+        <button class="button gold" [disabled]="!form.valid || busy()">
+          {{ busy() ? ui.t('جاري الحفظ', 'Saving') : ui.t('حفظ', 'Save') }}
+        </button>
+        <button
+          type="button"
+          class="button outline"
+          [disabled]="!status().configured || !emails().length || form.dirty || testing()"
+          [attr.title]="form.dirty ? ui.t('احفظي الأول', 'Save first') : null"
+          (click)="sendTest()"
+        >
+          {{
+            testing()
+              ? ui.t('جاري الإرسال', 'Sending')
+              : ui.t('ابعت إيميل تجريبي', 'Send test email')
+          }}
+        </button>
+      </div>
+    </fieldset>
+  </form>
+}

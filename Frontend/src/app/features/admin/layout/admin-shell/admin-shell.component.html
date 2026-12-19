@@ -63,6 +63,9 @@
         @case ('promotions') {
           <z-admin-promotions />
         }
+        @case ('notifications') {
+          <z-admin-notifications />
+        }
         @default {
           <z-admin-dashboard (navigate)="select($event)" />
         }

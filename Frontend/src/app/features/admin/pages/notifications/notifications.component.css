@@ -1,0 +1,47 @@
+.email-editor {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 720px;
+  border-top: 2px solid var(--gold);
+}
+.email-editor fieldset {
+  display: grid;
+  gap: 1.25rem;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.email-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+}
+.email-toggle input {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--gold);
+}
+.email-list {
+  display: grid;
+  gap: 0.625rem;
+}
+.email-list-label {
+  font-weight: 600;
+}
+.email-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.email-row input {
+  flex: 1;
+  min-width: 0;
+}
+.add-email {
+  justify-self: start;
+}
+.sender {
+  margin: 0;
+}

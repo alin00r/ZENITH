@@ -11,6 +11,7 @@ import { LoginComponent } from '../../pages/login/login.component';
 import { DashboardComponent } from '../../pages/dashboard/dashboard.component';
 import { ReviewsComponent } from '../../pages/reviews/reviews.component';
 import { PromotionsComponent } from '../../pages/promotions/promotions.component';
+import { NotificationsComponent } from '../../pages/notifications/notifications.component';
 
 @Component({
   imports: [
@@ -24,6 +25,7 @@ import { PromotionsComponent } from '../../pages/promotions/promotions.component
     DashboardComponent,
     ReviewsComponent,
     PromotionsComponent,
+    NotificationsComponent,
   ],
   templateUrl: './admin-shell.component.html',
 })
@@ -39,6 +41,7 @@ export class AdminShellComponent {
     { key: 'products', ar: 'المنتجات والمخزون', en: 'Products & stock', icon: 'box' },
     { key: 'shipping', ar: 'الشحن وأسعاره', en: 'Shipping rates', icon: 'truck' },
     { key: 'reviews', ar: 'آراء العملاء', en: 'Customer reviews', icon: 'message' },
+    { key: 'notifications', ar: 'إيميلات الطلبات', en: 'Order emails', icon: 'mail' },
   ];
   heading() {
     const tab = this.tabs.find((t) => t.key === this.tab())!;

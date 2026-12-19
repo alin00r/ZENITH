@@ -19,6 +19,7 @@ import { UploadsModule } from './uploads/uploads.module';
 import { HealthModule } from './health/health.module';
 import { ReviewsModule } from './reviews/reviews.module';
 import { AnnouncementsModule } from './announcements/announcements.module';
+import { NotificationsModule } from './notifications/notifications.module';
 
 @Module({
   imports: [
@@ -48,6 +49,7 @@ import { AnnouncementsModule } from './announcements/announcements.module';
     HealthModule,
     ReviewsModule,
     AnnouncementsModule,
+    NotificationsModule,
   ],
   controllers: [CronController],
   providers: [CleanupService, { provide: APP_GUARD, useClass: AccessGuard }, { provide: APP_FILTER, useClass: ApiErrorFilter }],
